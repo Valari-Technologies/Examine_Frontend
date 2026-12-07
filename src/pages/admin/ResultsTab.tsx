@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { errorMessage } from '../../api/client';
 import { bulkResults, downloadCsv, getResults, type BulkAction } from '../../api/tests';
 import { Alert, EmptyState, Meter, Panel, Spinner, Stat } from '../../components/ui';
-import { formatDateTime, formatDuration, formatPercent, stateDisplay, tidyNumber } from '../../lib/format';
+import { formatDateTime, formatDuration, formatPercent, tidyNumber } from '../../lib/format';
 import type { ResultsPage, TestSettings } from '../../types';
 import ResultDetail from './ResultDetail';
 
@@ -24,6 +24,7 @@ export default function ResultsTab({ test, token }: { test: TestSettings; token:
   const [sort, setSort] = useState('started');
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [openAttempt, setOpenAttempt] = useState<number | null>(null);
+  const [showBreakdown, setShowBreakdown] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -201,8 +202,140 @@ export default function ResultsTab({ test, token }: { test: TestSettings; token:
         </Panel>
       )}
 
-      {/* Per-question breakdown */}
+      {/* The results table */}
+      <Panel
+        title={`Results${data ? ` (${data.total})` : ''}`}
+        action={
+          data && data.rows.length > 0 ? (
+            <span className="text-xs font-normal text-muted">
+              {selected.size > 0 ? `${selected.size} selected` : 'Who attended, when they finished, and their marks'}
+            </span>
+          ) : undefined
+        }
+        bodyClassName="overflow-x-auto"
+      >
+        {!data || data.rows.length === 0 ? (
+          <EmptyState title="No results yet">
+            {applied
+              ? 'Nothing matches that search.'
+              : test.status === 'draft'
+                ? 'Publish the test and share its URL to start collecting responses.'
+                : 'Share the test URL to start collecting responses.'}
+          </EmptyState>
+        ) : (
+          <table className="ex-table">
+            <thead>
+              <tr>
+                <th className="w-8">
+                  <input
+                    type="checkbox"
+                    className="ex-checkbox"
+                    checked={selected.size === data.rows.length && data.rows.length > 0}
+                    onChange={toggleAll}
+                    aria-label="Select all results"
+                  />
+                </th>
+                <SortHeader label="Name" field="name" sort={sort} onSort={setSort} />
+                <SortHeader label="Marks" field="score" sort={sort} onSort={setSort} />
+                <SortHeader label="Finished" field="finished" sort={sort} onSort={setSort} />
+                <th className="w-24">Time taken</th>
+                <th className="w-32 text-right">&nbsp;</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.rows.map((row) => {
+                            return (
+                  <tr key={row.id}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        className="ex-checkbox"
+                        checked={selected.has(row.id)}
+                        onChange={() => toggle(row.id)}
+                        aria-label={`Select ${row.taker_name || 'anonymous'}`}
+                      />
+                    </td>
+                    <td>
+                      <span className="font-medium">
+                        {row.taker_name || <em>anonymous</em>}
+                      </span>
+                      {row.taker_identifier && (
+                        <span className="ml-1 text-xs text-muted">({row.taker_identifier})</span>
+                      )}
+                      {row.needs_grading && (
+                        <span className="ml-1 text-xs text-amber">· needs grading</span>
+                      )}
+                      {row.tags.length > 0 && (
+                        <span className="ml-1">
+                          {row.tags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="ml-1 rounded-sm border border-line bg-soft px-1 text-[11px] text-muted"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </span>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap">
+                      {row.status === 'in_progress' ? (
+                        <span className="text-xs text-muted">in progress</span>
+                      ) : (
+                        <>
+                          <span className="font-semibold">
+                            {tidyNumber(row.points_earned)} / {tidyNumber(row.points_possible)}
+                          </span>
+                          <span className="ml-1.5 text-xs text-muted">
+                            {formatPercent(row.percent)}
+                          </span>
+                          {row.passed !== null && (
+                            <span
+                              className={`ml-1 text-xs ${row.passed ? 'text-green' : 'text-red'}`}
+                            >
+                              {row.passed ? 'pass' : 'fail'}
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap text-xs text-muted">
+                      {formatDateTime(row.finished_at)}
+                    </td>
+                    <td className="text-xs">{formatDuration(row.duration_seconds)}</td>
+                    <td className="text-right">
+                      <button
+                        type="button"
+                        className="ex-btn-default ex-btn-sm"
+                        disabled={row.status === 'in_progress'}
+                        onClick={() => setOpenAttempt(row.id)}
+                      >
+                        View answers
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </Panel>
+
       {data && data.stats.per_question.length > 0 && data.stats.count > 0 && (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            className="ex-btn-ghost ex-btn-sm"
+            onClick={() => setShowBreakdown((v) => !v)}
+            aria-expanded={showBreakdown}
+          >
+            {showBreakdown ? 'Hide question breakdown' : 'Show question breakdown'}
+          </button>
+        </div>
+      )}
+
+      {/* Per-question breakdown */}
+      {showBreakdown && data && data.stats.per_question.length > 0 && data.stats.count > 0 && (
         <Panel title="By question" bodyClassName="overflow-x-auto">
           <table className="ex-table">
             <thead>
@@ -260,148 +393,6 @@ export default function ResultsTab({ test, token }: { test: TestSettings; token:
         </Panel>
       )}
 
-      {/* The results table */}
-      <Panel
-        title={`Results${data ? ` (${data.total})` : ''}`}
-        action={
-          data && data.rows.length > 0 ? (
-            <span className="text-xs font-normal text-muted">
-              {selected.size > 0 ? `${selected.size} selected` : 'Click a name to grade it'}
-            </span>
-          ) : undefined
-        }
-        bodyClassName="overflow-x-auto"
-      >
-        {!data || data.rows.length === 0 ? (
-          <EmptyState title="No results yet">
-            {applied
-              ? 'Nothing matches that search.'
-              : test.status === 'draft'
-                ? 'Publish the test and share its URL to start collecting responses.'
-                : 'Share the test URL to start collecting responses.'}
-          </EmptyState>
-        ) : (
-          <table className="ex-table">
-            <thead>
-              <tr>
-                <th className="w-8">
-                  <input
-                    type="checkbox"
-                    className="ex-checkbox"
-                    checked={selected.size === data.rows.length && data.rows.length > 0}
-                    onChange={toggleAll}
-                    aria-label="Select all results"
-                  />
-                </th>
-                <SortHeader label="Name" field="name" sort={sort} onSort={setSort} />
-                <SortHeader label="Score" field="score" sort={sort} onSort={setSort} />
-                <SortHeader label="Finished" field="finished" sort={sort} onSort={setSort} />
-                <th className="w-20">Time</th>
-                <th>
-                  <span className="flex gap-0.5">
-                    {data.questions.map((question, index) => (
-                      <span
-                        key={question.id}
-                        className="inline-block w-5 text-center"
-                        title={question.prompt}
-                      >
-                        {index + 1}
-                      </span>
-                    ))}
-                  </span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.rows.map((row) => {
-                const cells = new Map(row.question_states.map((cell) => [cell.question, cell]));
-                return (
-                  <tr key={row.id}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        className="ex-checkbox"
-                        checked={selected.has(row.id)}
-                        onChange={() => toggle(row.id)}
-                        aria-label={`Select ${row.taker_name || 'anonymous'}`}
-                      />
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="text-blue underline hover:text-blue-dark"
-                        onClick={() => setOpenAttempt(row.id)}
-                      >
-                        {row.taker_name || <em>anonymous</em>}
-                      </button>
-                      {row.taker_identifier && (
-                        <span className="ml-1 text-xs text-muted">({row.taker_identifier})</span>
-                      )}
-                      {row.needs_grading && (
-                        <span className="ml-1 text-xs text-amber">· needs grading</span>
-                      )}
-                      {row.tags.length > 0 && (
-                        <span className="ml-1">
-                          {row.tags.map((tag) => (
-                            <span
-                              key={tag}
-                              className="ml-1 rounded-sm border border-line bg-soft px-1 text-[11px] text-muted"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </span>
-                      )}
-                    </td>
-                    <td className="whitespace-nowrap">
-                      {row.status === 'in_progress' ? (
-                        <span className="text-xs text-muted">in progress</span>
-                      ) : (
-                        <>
-                          <span className="font-medium">{formatPercent(row.percent)}</span>
-                          <span className="ml-1 text-xs text-muted">
-                            {tidyNumber(row.points_earned)}/{tidyNumber(row.points_possible)}
-                          </span>
-                          {row.passed !== null && (
-                            <span
-                              className={`ml-1 text-xs ${row.passed ? 'text-green' : 'text-red'}`}
-                            >
-                              {row.passed ? 'pass' : 'fail'}
-                            </span>
-                          )}
-                        </>
-                      )}
-                    </td>
-                    <td className="whitespace-nowrap text-xs text-muted">
-                      {formatDateTime(row.finished_at)}
-                    </td>
-                    <td className="text-xs">{formatDuration(row.duration_seconds)}</td>
-                    <td>
-                      <span className="flex gap-0.5">
-                        {data.questions.map((question) => {
-                          const cell = cells.get(question.id);
-                          const display = stateDisplay(cell?.state ?? 'not_seen');
-                          return (
-                            <span
-                              key={question.id}
-                              className={`inline-block w-5 text-center ${display.className}`}
-                              title={`Q${question.order + 1}: ${display.label}`}
-                            >
-                              {display.glyph}
-                            </span>
-                          );
-                        })}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
-      </Panel>
-
-      <Legend />
 
       {/* Bulk action bar, mirroring Examine: appears once rows are selected */}
       {selected.size > 0 && (
@@ -538,25 +529,6 @@ function Histogram({ buckets }: { buckets: { label: string; count: number }[] })
           </div>
         ))}
       </div>
-    </div>
-  );
-}
-
-function Legend() {
-  const entries = ['correct', 'partial', 'incorrect', 'pending', 'answered', 'blank', 'not_seen'] as const;
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {entries.map((state) => {
-        const display = stateDisplay(state);
-        return (
-          <span key={state} className="ex-chip">
-            <span className={display.className} aria-hidden="true">
-              {display.glyph}
-            </span>
-            {display.label}
-          </span>
-        );
-      })}
     </div>
   );
 }
