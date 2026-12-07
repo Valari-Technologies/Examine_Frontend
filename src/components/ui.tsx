@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '../lib/format';
 
 /**
@@ -267,5 +268,150 @@ export function Meter({
         style={{ width: `${width}%` }}
       />
     </div>
+  );
+}
+
+const openModals: symbol[] = [];
+
+/**
+ * A window over the page. Closes on Escape or a click on the backdrop, and
+ * stops the page behind it from scrolling while open. The children supply
+ * their own card (usually a Panel), so the modal is just the overlay.
+ */
+export function Modal({
+  onClose,
+  children,
+  size = 'lg',
+  label,
+}: {
+  onClose: () => void;
+  children: React.ReactNode;
+  size?: 'md' | 'lg' | 'xl';
+  label?: string;
+}) {
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  useEffect(() => {
+    // Windows can stack (an editor over the bank); Escape closes the top one.
+    const id = Symbol('modal');
+    openModals.push(id);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && openModals[openModals.length - 1] === id) {
+        event.stopPropagation();
+        closeRef.current();
+      }
+    };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previous;
+      openModals.splice(openModals.indexOf(id), 1);
+    };
+  }, []);
+
+  const width = { md: 'max-w-lg', lg: 'max-w-3xl', xl: 'max-w-6xl' }[size];
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 backdrop-blur-sm sm:p-8"
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div className={cn('ex-panel-enter w-full', width)}>{children}</div>
+    </div>
+  );
+}
+
+/** A yes/no question asked in the page rather than with window.confirm. */
+export function ConfirmModal({
+  title,
+  children,
+  confirmLabel = 'Delete',
+  danger = true,
+  onConfirm,
+  onCancel,
+}: {
+  title: string;
+  children: React.ReactNode;
+  confirmLabel?: string;
+  danger?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <Modal onClose={onCancel} size="md" label={title}>
+      <Panel title={title}>
+        <div className="text-[14px]">{children}</div>
+        <div className="mt-5 flex justify-end gap-2">
+          <button type="button" className="ex-btn-default" onClick={onCancel}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className={danger ? 'ex-btn-danger' : 'ex-btn-primary'}
+            onClick={onConfirm}
+            autoFocus
+          >
+            {confirmLabel}
+          </button>
+        </div>
+      </Panel>
+    </Modal>
+  );
+}
+
+/** Ask for one line of text in the page rather than with window.prompt. */
+export function PromptModal({
+  title,
+  initial = '',
+  confirmLabel = 'Save',
+  placeholder,
+  onSubmit,
+  onCancel,
+}: {
+  title: string;
+  initial?: string;
+  confirmLabel?: string;
+  placeholder?: string;
+  onSubmit: (value: string) => void;
+  onCancel: () => void;
+}) {
+  const [value, setValue] = useState(initial);
+  return (
+    <Modal onClose={onCancel} size="md" label={title}>
+      <Panel title={title}>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (value.trim()) onSubmit(value.trim());
+          }}
+        >
+          <input
+            className="ex-input"
+            value={value}
+            maxLength={255}
+            placeholder={placeholder}
+            autoFocus
+            onChange={(event) => setValue(event.target.value)}
+            aria-label={title}
+          />
+          <div className="mt-5 flex justify-end gap-2">
+            <button type="button" className="ex-btn-default" onClick={onCancel}>
+              Cancel
+            </button>
+            <button type="submit" className="ex-btn-primary" disabled={!value.trim()}>
+              {confirmLabel}
+            </button>
+          </div>
+        </form>
+      </Panel>
+    </Modal>
   );
 }

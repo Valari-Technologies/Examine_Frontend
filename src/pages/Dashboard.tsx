@@ -65,9 +65,6 @@ export default function Dashboard() {
           </div>
         </div>
         <span className="flex gap-2">
-          <Link to="/bank" className="ex-btn-default">
-            Question bank
-          </Link>
           <Link to="/build" className="ex-btn-primary">
             New exam
           </Link>

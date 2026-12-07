@@ -18,12 +18,14 @@ export default function BankPicker({
   existing,
   onAdded,
   onClose,
+  onOpenBank,
 }: {
   publicId: string;
   token: string;
   existing: Question[];
   onAdded: (questions: Question[], message: string) => void;
   onClose: () => void;
+  onOpenBank?: () => void;
 }) {
   const [subjects, setSubjects] = useState<BankSubject[] | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -106,8 +108,15 @@ export default function BankPicker({
         <Spinner label="Loading your bank…" />
       ) : subjects.length === 0 ? (
         <p className="text-[14px]">
-          Your bank is empty. <Link to="/bank">Open the question bank</Link> to add subjects,
-          chapters and questions.
+          Your bank is empty.{' '}
+          {onOpenBank ? (
+            <button type="button" className="ex-btn-default ex-btn-sm" onClick={onOpenBank}>
+              Open the question bank
+            </button>
+          ) : (
+            <Link to="/bank">Open the question bank</Link>
+          )}{' '}
+          to add or upload subjects, chapters and questions.
         </p>
       ) : (
         <ul className="space-y-4">

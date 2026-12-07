@@ -499,3 +499,13 @@ export async function addFromBank(
   );
   return data;
 }
+
+/** Upload a bank CSV straight into one chapter; any chapter column is ignored. */
+export async function importChapterCsv(chapterId: number, file: File) {
+  const form = new FormData();
+  form.append('file', file);
+  const { data } = await api.post<BankImportResult>(`bank/chapters/${chapterId}/import/`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return data;
+}

@@ -74,9 +74,6 @@ export function SiteHeader() {
           <Link to="/dashboard" onClick={() => setOpen(false)} className="ex-btn-default ex-btn-sm">
             My Exams
           </Link>
-          <Link to="/bank" onClick={() => setOpen(false)} className="ex-btn-default ex-btn-sm">
-            Question Bank
-          </Link>
           <button type="button" onClick={signOut} className="ex-btn-ghost ex-btn-sm">
             Sign Out
           </button>

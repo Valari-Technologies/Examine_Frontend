@@ -124,7 +124,11 @@ function correctIndexes(value: string, optionCount: number): number[] | string {
   return indexes;
 }
 
-export function parseBankCsv(text: string): ParsedBankFile {
+/**
+ * With `fixedChapter`, every row goes to that chapter and the chapter column
+ * may be left out altogether.
+ */
+export function parseBankCsv(text: string, fixedChapter?: string): ParsedBankFile {
   const table = parseCsv(text);
   const errors: string[] = [];
   const rows: ParsedBankRow[] = [];
@@ -133,7 +137,7 @@ export function parseBankCsv(text: string): ParsedBankFile {
   const header = table[0].map((h) => h.trim().toLowerCase().replace(/\s+/g, '_'));
   const col = (name: string) => header.indexOf(name);
   const questionCol = col('question') >= 0 ? col('question') : col('prompt');
-  if (col('chapter') < 0) errors.push('Missing the “chapter” column.');
+  if (!fixedChapter && col('chapter') < 0) errors.push('Missing the “chapter” column.');
   if (questionCol < 0) errors.push('Missing the “question” column.');
   if (errors.length) return { rows, errors };
 
@@ -150,7 +154,7 @@ export function parseBankCsv(text: string): ParsedBankFile {
     };
     const fail = (message: string) => errors.push(`Row ${line}: ${message}.`);
 
-    const chapter = get('chapter');
+    const chapter = fixedChapter ?? get('chapter');
     const prompt = (cells[questionCol] ?? '').trim();
     const rawType = get('type').toLowerCase() || 'mc_one';
     const type = TYPE_ALIASES[rawType];

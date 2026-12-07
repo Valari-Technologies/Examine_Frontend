@@ -9,7 +9,8 @@ import {
   downloadQuestionTemplate,
   importQuestions,
 } from '../../api/tests';
-import { Alert, Check, EmptyState, Field, Panel, Spinner } from '../../components/ui';
+import { Alert, Check, EmptyState, Field, Modal, Panel, Spinner } from '../../components/ui';
+import BankManager from '../BankManager';
 import { tidyNumber } from '../../lib/format';
 import BankPicker from './BankPicker';
 import {
@@ -121,6 +122,7 @@ export default function QuestionsTab({
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
+  const [managing, setManaging] = useState(false);
   const [importErrors, setImportErrors] = useState<string[]>([]);
   const [imported, setImported] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement | null>(null);
@@ -287,6 +289,14 @@ export default function QuestionsTab({
           <button
             type="button"
             className="ex-btn-default"
+            onClick={() => setManaging(true)}
+            title="Open your question bank to add, upload or edit questions"
+          >
+            Question bank
+          </button>
+          <button
+            type="button"
+            className="ex-btn-default"
             disabled={atLimit || picking}
             onClick={() => setPicking(true)}
           >
@@ -332,30 +342,71 @@ export default function QuestionsTab({
       )}
 
       {picking && (
-        <BankPicker
-          publicId={test.public_id}
-          token={token}
-          existing={questions}
-          onClose={() => setPicking(false)}
-          onAdded={(next, message) => {
-            setQuestions(next);
-            onCountChange(next.length);
-            setImported(message);
-            setPicking(false);
-          }}
-        />
+        <Modal onClose={() => setPicking(false)} label="Add from question bank">
+          <BankPicker
+            publicId={test.public_id}
+            token={token}
+            existing={questions}
+            onClose={() => setPicking(false)}
+            onOpenBank={() => {
+              setPicking(false);
+              setManaging(true);
+            }}
+            onAdded={(next, message) => {
+              setQuestions(next);
+              onCountChange(next.length);
+              setImported(message);
+              setPicking(false);
+            }}
+          />
+        </Modal>
+      )}
+
+      {managing && (
+        <Modal onClose={() => setManaging(false)} size="xl" label="Question bank">
+          <Panel
+            title="Question bank"
+            subtitle="Edit, add or upload questions here, then use Add from bank to put them on this exam."
+            action={
+              <>
+                <button
+                  type="button"
+                  className="ex-btn-primary ex-btn-sm"
+                  disabled={atLimit}
+                  onClick={() => {
+                    setManaging(false);
+                    setPicking(true);
+                  }}
+                >
+                  Add from bank
+                </button>
+                <button
+                  type="button"
+                  className="ex-btn-ghost ex-btn-sm"
+                  onClick={() => setManaging(false)}
+                >
+                  Close
+                </button>
+              </>
+            }
+          >
+            <BankManager />
+          </Panel>
+        </Modal>
       )}
 
       {editing && (
-        <QuestionEditor
-          draft={editing}
-          onChange={setEditing}
-          onCancel={() => setEditing(null)}
-          onSave={() => void save(editing)}
-        />
+        <Modal onClose={() => setEditing(null)} label="Question">
+          <QuestionEditor
+            draft={editing}
+            onChange={setEditing}
+            onCancel={() => setEditing(null)}
+            onSave={() => void save(editing)}
+          />
+        </Modal>
       )}
 
-      {questions.length === 0 && !editing ? (
+      {questions.length === 0 ? (
         <Panel>
           <EmptyState title="No questions yet" icon="+">
             Add your first question to get started. You can rearrange them later.
