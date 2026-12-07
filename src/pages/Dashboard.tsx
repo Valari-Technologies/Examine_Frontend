@@ -174,8 +174,11 @@ export default function Dashboard() {
                       >
                         Edit
                       </Link>
-                      <Link to={`/${test.public_id}`} className="ex-btn-ghost ex-btn-sm">
-                        Open
+                      <Link
+                        to={`/${test.public_id}/preview`}
+                        className="ex-btn-ghost ex-btn-sm"
+                      >
+                        Preview
                       </Link>
                     </span>
                   </td>

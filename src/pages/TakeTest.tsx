@@ -94,6 +94,28 @@ export default function TakeTest() {
     );
   }
 
+  if (test.is_admin) {
+    return (
+      <TakerFrame publicId={publicId}>
+        <Panel>
+          <h1>{test.name}</h1>
+          <Alert kind="warn" className="mt-4">
+            You manage this exam, so you can’t take it. Candidates open this link to sit it;
+            to see what they will see, use Preview.
+          </Alert>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link to={`/${publicId}/preview`} className="ex-btn-primary">
+              Preview exam
+            </Link>
+            <Link to={`/${publicId}/admin`} className="ex-btn-default">
+              Manage exam
+            </Link>
+          </div>
+        </Panel>
+      </TakerFrame>
+    );
+  }
+
   return (
     <TakerFrame publicId={publicId}>
       <StartForm test={test} onStarted={onStarted} />

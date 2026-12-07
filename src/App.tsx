@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import RequireAuth from './components/RequireAuth';
 import QuestionBank from './pages/QuestionBank';
+import PreviewTest from './pages/PreviewTest';
 import TakeTest from './pages/TakeTest';
 import AdminShell from './pages/admin/AdminShell';
 
@@ -60,6 +61,7 @@ export default function App() {
         {/* A test and its admin area */}
         <Route path="/:publicId" element={<TakeTest />} />
         <Route path="/:publicId/admin" element={<AdminShell />} />
+        <Route path="/:publicId/preview" element={<PreviewTest />} />
 
         <Route path="*" element={<NotFound />} />
       </Routes>

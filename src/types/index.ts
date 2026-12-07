@@ -161,6 +161,8 @@ export interface PublicTest {
   candidate_limit: number | null;
   /** Null when there is no limit. Zero means full — to newcomers. */
   places_left: number | null;
+  /** True when the signed-in account owns or co-administers the exam. */
+  is_admin?: boolean;
 }
 
 /** A question as delivered to a taker — no `is_correct`, no accepted answers. */

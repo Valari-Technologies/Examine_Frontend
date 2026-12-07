@@ -38,6 +38,7 @@ export default function TakeExam({
   const [failure, setFailure] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [remaining, setRemaining] = useState<number | null>(initialState.seconds_remaining);
   const [tabSwitchCount, setTabSwitchCount] = useState(initialState.tab_switch_count ?? 0);
   const [blocked, setBlocked] = useState(initialState.status === 'blocked');
@@ -337,24 +338,48 @@ export default function TakeExam({
           </>
         )}
 
-        {(!onePerPage || lastPage) && (
+        {(!onePerPage || lastPage) && !confirming && (
           <button
             type="button"
             className="ex-btn-primary ex-btn-lg"
             disabled={submitting}
-            onClick={() => {
-              const unanswered = questions.length - answered;
-              const warning =
-                unanswered > 0
-                  ? `You have ${unanswered} unanswered question${unanswered === 1 ? '' : 's'}. Submit anyway?`
-                  : 'Submit your exam? You cannot change your answers afterwards.';
-              if (window.confirm(warning)) void submit();
-            }}
+            onClick={() => setConfirming(true)}
           >
             {submitting ? 'Submitting…' : 'Submit the exam'}
           </button>
         )}
       </div>
+
+      {/* Asked on the page itself, not with a browser dialog. */}
+      {confirming && (
+        <Alert kind={questions.length - answered > 0 ? 'warn' : 'info'} className="mt-4">
+          <p className="font-semibold">
+            {questions.length - answered > 0
+              ? `You have ${questions.length - answered} unanswered question${
+                  questions.length - answered === 1 ? '' : 's'
+                }. Submit anyway?`
+              : 'Submit your exam? You cannot change your answers afterwards.'}
+          </p>
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              className="ex-btn-primary"
+              disabled={submitting}
+              onClick={() => void submit()}
+            >
+              {submitting ? 'Submitting…' : 'Yes, submit'}
+            </button>
+            <button
+              type="button"
+              className="ex-btn-default"
+              disabled={submitting}
+              onClick={() => setConfirming(false)}
+            >
+              Keep working
+            </button>
+          </div>
+        </Alert>
+      )}
     </TakerFrame>
   );
 }
