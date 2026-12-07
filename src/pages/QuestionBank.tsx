@@ -9,9 +9,6 @@ export default function QuestionBank() {
   return (
     <Layout>
       <h1>Question bank</h1>
-      <p className="ex-lede mt-2">
-        Subjects, chapters and their questions. Upload a CSV subject-wise or chapter-wise.
-      </p>
       <div className="mt-6">
         <BankManager />
       </div>

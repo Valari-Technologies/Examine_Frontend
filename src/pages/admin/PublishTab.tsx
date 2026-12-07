@@ -165,7 +165,6 @@ export default function PublishTab({
             Print
           </button>
         </div>
-        <p className="ex-hint">A preview does not record a result.</p>
       </Panel>
 
       <Panel title="Who can attend">
@@ -285,9 +284,6 @@ export default function PublishTab({
                 Back to draft
               </button>
             </div>
-            <p className="ex-hint">
-              Closing stops new responses. Results already collected are kept either way.
-            </p>
           </>
         )}
 
@@ -332,13 +328,6 @@ export default function PublishTab({
             </p>
           )}
 
-          <p className="ex-hint mt-3">
-            Nobody needs an account. They open the link, type their name
-            {test.passcode && ' and the exam password'}, and begin.
-            {test.allowed_candidates.length > 0 &&
-              ` Only the ${test.allowed_candidates.length} listed name${test.allowed_candidates.length === 1 ? '' : 's'} can get in.`}
-            {test.max_candidates && ` At most ${test.max_candidates} people can attend.`}
-          </p>
 
           {test.response_limit !== null && (
             <Alert kind="info" className="mt-3">

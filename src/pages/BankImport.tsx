@@ -200,11 +200,6 @@ export default function BankImport({
         <span className="font-serif text-[18px]">
           {file ? file.name : 'Drop a CSV here, or click to choose'}
         </span>
-        <span className="text-[13px] text-muted">
-          {fixedChapter
-            ? `Every row goes into “${fixedChapter}” — the chapter column is optional.`
-            : 'Each row’s chapter column decides its chapter; new chapters are created.'}
-        </span>
       </button>
       <input
         ref={fileInput}
@@ -218,18 +213,11 @@ export default function BankImport({
         }}
       />
 
-      <details className="mt-3 text-[13px] text-muted">
-        <summary className="cursor-pointer">CSV format</summary>
-        <p className="mt-2">
-          Columns: <span className="ex-code">chapter</span>, type (mc_one, mc_many, true_false,
-          fill_blank, essay), question, option_1…option_6, correct (option numbers like{' '}
-          <span className="ex-code">1;3</span>, True/False, or answers like{' '}
-          <span className="ex-code">newton|N</span>), points, explanation.{' '}
-          <button type="button" className="ex-btn-ghost ex-btn-sm" onClick={downloadTemplate}>
-            Download template
-          </button>
-        </p>
-      </details>
+      <div className="mt-3 flex justify-end">
+        <button type="button" className="ex-btn-ghost ex-btn-sm" onClick={downloadTemplate}>
+          Download template
+        </button>
+      </div>
 
       {errors.length > 0 && (
         <Alert kind="error" className="mt-4">

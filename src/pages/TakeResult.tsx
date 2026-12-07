@@ -35,8 +35,7 @@ export default function TakeResult({
         </div>
 
         <Alert kind="ok" className="mt-5">
-          Your answers have been recorded. Results are shared by the examiner — you will not see
-          a score here.
+          Your answers have been recorded.
         </Alert>
 
         {result.conclusion_text && (

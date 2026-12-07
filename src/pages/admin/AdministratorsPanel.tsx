@@ -143,7 +143,6 @@ export default function AdministratorsPanel({
   return (
     <Panel
       title="Administrators"
-      subtitle="Other Examine accounts that can run this exam from their own dashboard."
     >
       {loading ? (
         <Spinner label="Loading…" />
@@ -226,11 +225,7 @@ export default function AdministratorsPanel({
                 {busy ? 'Adding…' : 'Add administrator'}
               </button>
             </form>
-          ) : (
-            <p className="ex-hint">
-              Only the owner can add or remove administrators. You can leave at any time.
-            </p>
-          )}
+          ) : null}
         </div>
       )}
     </Panel>

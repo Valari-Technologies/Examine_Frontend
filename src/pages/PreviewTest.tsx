@@ -1,27 +1,34 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getTest, listQuestions } from '../api/tests';
-import { Alert, Panel, Spinner, StatusBadge } from '../components/ui';
+import { getResults, getTest, listQuestions } from '../api/tests';
+import { EmptyState, Panel, Spinner, StatusBadge } from '../components/ui';
 import { getAdminToken } from '../lib/adminTokens';
-import type { Question, TestSettings } from '../types';
+import { formatDateTime, formatPercent, tidyNumber } from '../lib/format';
+import type { Question, ResultRow, TestSettings } from '../types';
 import { TakerFrame } from './TakeTest';
 
 /**
- * The publisher's read-only view of their exam: every question in order, as a
- * candidate would meet it, with the answer key marked. Opened from My exams.
- * Publishers cannot sit their own exam, so this is how they check it.
+ * The publisher's view of an exam, opened from My exams: who attended and
+ * their marks, with the questions and answer key behind a button at the end.
  */
 export default function PreviewTest() {
   const { publicId = '' } = useParams();
   const [test, setTest] = useState<TestSettings | null>(null);
+  const [rows, setRows] = useState<ResultRow[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [showQuestions, setShowQuestions] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const token = getAdminToken(publicId) ?? '';
-    Promise.all([getTest(publicId, token), listQuestions(publicId, token)])
-      .then(([info, list]) => {
+    Promise.all([
+      getTest(publicId, token),
+      getResults(publicId, token, { sort: '-finished' }),
+      listQuestions(publicId, token),
+    ])
+      .then(([info, results, list]) => {
         setTest(info);
+        setRows(results.rows);
         setQuestions(list);
       })
       .catch(() => setFailed(true));
@@ -31,11 +38,10 @@ export default function PreviewTest() {
     return (
       <TakerFrame publicId={publicId}>
         <Panel>
-          <h1>Preview unavailable</h1>
+          <h1>Not available</h1>
           <p className="mt-2 text-sm text-muted">
-            Only the people who manage this exam can preview it.{' '}
-            <Link to="/login">Sign in</Link> with the account that owns it, or open it from{' '}
-            <Link to={`/${publicId}/admin`}>Admin</Link> with the exam password.
+            <Link to="/login">Sign in</Link> with the account that owns this exam, or open{' '}
+            <Link to={`/${publicId}/admin`}>Admin</Link>.
           </p>
         </Panel>
       </TakerFrame>
@@ -45,18 +51,15 @@ export default function PreviewTest() {
   if (!test) {
     return (
       <TakerFrame publicId={publicId}>
-        <Spinner label="Loading preview…" />
+        <Spinner label="Loading…" />
       </TakerFrame>
     );
   }
 
+  const finished = rows.filter((row) => row.status !== 'in_progress');
+
   return (
     <TakerFrame publicId={publicId}>
-      <Alert kind="warn" className="mb-5">
-        Preview — this is what candidates see, with the answers marked. Nothing here is
-        recorded, and as the publisher you cannot take this exam yourself.
-      </Alert>
-
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <h1 className="mr-auto">{test.name}</h1>
         <StatusBadge status={test.status} />
@@ -65,20 +68,69 @@ export default function PreviewTest() {
         </Link>
       </div>
 
-      {questions.length === 0 ? (
-        <Panel>
-          <p className="text-sm text-muted">
-            No questions yet. <Link to={`/${publicId}/admin`}>Add some</Link>.
-          </p>
-        </Panel>
-      ) : (
-        <ol className="space-y-4">
+      <Panel title={`Responses (${finished.length})`} bodyClassName="overflow-x-auto">
+        {rows.length === 0 ? (
+          <EmptyState title="No responses yet">{''}</EmptyState>
+        ) : (
+          <table className="ex-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Finished</th>
+                <th className="text-right">Marks</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.id}>
+                  <td className="font-medium">
+                    {row.taker_name || <em>anonymous</em>}
+                    {row.taker_identifier && (
+                      <span className="ml-1 text-xs text-muted">({row.taker_identifier})</span>
+                    )}
+                  </td>
+                  <td className="whitespace-nowrap text-[13px] text-muted">
+                    {row.status === 'in_progress' ? 'in progress' : formatDateTime(row.finished_at)}
+                  </td>
+                  <td className="whitespace-nowrap text-right">
+                    {row.status === 'in_progress' ? (
+                      '—'
+                    ) : (
+                      <>
+                        <span className="font-semibold">
+                          {tidyNumber(row.points_earned)} / {tidyNumber(row.points_possible)}
+                        </span>
+                        <span className="ml-1.5 text-xs text-muted">
+                          {formatPercent(row.percent)}
+                        </span>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Panel>
+
+      <div className="mt-6 flex justify-center">
+        <button
+          type="button"
+          className="ex-btn-default"
+          onClick={() => setShowQuestions((v) => !v)}
+          aria-expanded={showQuestions}
+        >
+          {showQuestions ? 'Hide questions' : `View questions (${questions.length})`}
+        </button>
+      </div>
+
+      {showQuestions && (
+        <ol className="mt-4 space-y-4">
           {questions.map((question, index) => (
             <li key={question.id}>
               <Panel>
-                <p className="ex-hint !mt-0">
-                  Question {index + 1} · {question.type_label} ·{' '}
-                  {question.is_graded ? `${Number(question.points)} pt` : 'ungraded'}
+                <p className="text-[13px] text-muted">
+                  {index + 1} · {question.is_graded ? `${Number(question.points)} pt` : '0 pt'}
                 </p>
                 <p className="mt-2 whitespace-pre-wrap font-medium">{question.prompt}</p>
 
@@ -88,27 +140,22 @@ export default function PreviewTest() {
                       <li
                         key={option.id ?? option.order}
                         className={`rounded border px-3 py-2 text-[14px] ${
-                          option.is_correct ? 'border-green-600 bg-green-50 font-semibold' : 'border-line'
+                          option.is_correct
+                            ? 'border-green-600 bg-green-50 font-semibold'
+                            : 'border-line'
                         }`}
                       >
                         {option.text}
-                        {option.is_correct && <span className="ml-2 text-green-700">✓ correct</span>}
+                        {option.is_correct && <span className="ml-2 text-green-700">✓</span>}
                       </li>
                     ))}
                   </ul>
                 )}
 
                 {question.type === 'fill_blank' && (
-                  <p className="mt-3 text-[14px]">
-                    <strong>Accepted:</strong> {question.accepted_answers.join(' · ') || '—'}
-                    {question.case_sensitive && ' (case-sensitive)'}
+                  <p className="mt-3 text-[14px] font-semibold">
+                    ✓ {question.accepted_answers.join(' · ') || '—'}
                   </p>
-                )}
-                {question.type === 'essay' && (
-                  <p className="mt-3 text-[14px] text-muted">Written answer, marked by hand.</p>
-                )}
-                {question.explanation && (
-                  <p className="ex-hint">Explanation: {question.explanation}</p>
                 )}
               </Panel>
             </li>

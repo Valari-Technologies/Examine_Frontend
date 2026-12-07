@@ -313,12 +313,6 @@ export default function QuestionsTab({
         </div>
       </div>
 
-      <p className="ex-hint -mt-1">
-        Writing offline? <strong className="font-semibold">Template</strong> downloads the
-        spreadsheet to fill in; <strong className="font-semibold">Import CSV</strong>{' '}
-        brings it back. CSV files only (<span className="ex-code">.csv</span>) — save a
-        workbook as CSV first, as an .xlsx is refused even if you rename it.
-      </p>
 
       {imported && <Alert kind="ok">{imported}</Alert>}
 
@@ -366,7 +360,6 @@ export default function QuestionsTab({
         <Modal onClose={() => setManaging(false)} size="xl" label="Question bank">
           <Panel
             title="Question bank"
-            subtitle="Edit, add or upload questions here, then use Add from bank to put them on this exam."
             action={
               <>
                 <button

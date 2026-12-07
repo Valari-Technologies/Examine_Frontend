@@ -46,7 +46,7 @@ export function Panel({
 
 export function Field({
   label,
-  hint,
+  hint: _hint,
   error,
   htmlFor,
   children,
@@ -67,7 +67,6 @@ export function Field({
         </label>
       )}
       {children}
-      {hint && !error && <p className="ex-hint">{hint}</p>}
       {error && <p className="ex-error">{error}</p>}
     </div>
   );
@@ -81,7 +80,7 @@ export function Check({
   checked,
   onChange,
   label,
-  hint,
+  hint: _hint,
   disabled,
 }: {
   checked: boolean;
@@ -106,7 +105,6 @@ export function Check({
       />
       <span className="text-[14px]">
         <span className="font-medium">{label}</span>
-        {hint && <span className="mt-0.5 block text-[12px] font-normal text-muted">{hint}</span>}
       </span>
     </label>
   );

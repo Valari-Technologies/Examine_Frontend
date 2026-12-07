@@ -207,11 +207,6 @@ export default function SettingsTab({
             </Alert>
           )}
 
-        <p className="ex-hint">
-          The limit counts people, not attempts: someone who has sat it can come back for
-          another try (up to &ldquo;Attempts allowed&rdquo;) even when every place is
-          taken. People are matched by their id if you ask for one, otherwise by name.
-        </p>
       </Panel>
 
       <Panel title="How it runs">
@@ -328,12 +323,6 @@ export default function SettingsTab({
       </Panel>
 
       <Panel title="After the test is submitted">
-        <p className="text-[14px]">
-          Candidates see only a confirmation that their answers were recorded. Scores, their
-          answers and the answer key are visible to you alone, on the{' '}
-          <strong className="font-semibold">Reports</strong> tab.
-        </p>
-
         <Field label="Closing message" htmlFor="s-conclusion" className="mt-4">
           <textarea
             id="s-conclusion"

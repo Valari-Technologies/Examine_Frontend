@@ -13,7 +13,7 @@ import { clearSession, hasSession } from '../api/client';
 
 export function Logo({ className = '' }: { className?: string }) {
   return (
-    <span className={`inline-flex items-baseline gap-2.5 ${className}`}>
+    <span className={`inline-flex cursor-default select-none items-baseline gap-2.5 caret-transparent ${className}`}>
       {/* The monogram: an ink square with a serif E, the same mark as the
           favicon, so the tab and the page agree. */}
       <svg

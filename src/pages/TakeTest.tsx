@@ -242,9 +242,6 @@ function StartForm({
           </p>
         )}
 
-        {test.time_limit_minutes && (
-          <p className="ex-hint mt-4">The clock starts the moment you begin.</p>
-        )}
 
         {/* Full is not closed: this page cannot tell who is looking, and
             someone who already has a place may still come back. The server
