@@ -327,44 +327,12 @@ export default function SettingsTab({
         </div>
       </Panel>
 
-      <Panel title="What the test taker sees afterwards">
-        <div className="space-y-1">
-          <Check
-            checked={draft.show_score}
-            onChange={(next) => set('show_score', next)}
-            label="Their score"
-          />
-          <Check
-            checked={draft.show_responses}
-            onChange={(next) => set('show_responses', next)}
-            label="Their own answers"
-          />
-          <Check
-            checked={draft.show_correctness}
-            onChange={(next) => set('show_correctness', next)}
-            disabled={!draft.show_responses}
-            label="Whether each answer was right or wrong"
-            hint={!draft.show_responses ? 'Needs "their own answers" above.' : undefined}
-          />
-          <Check
-            checked={draft.show_correct_answer}
-            onChange={(next) => set('show_correct_answer', next)}
-            disabled={!draft.show_responses}
-            label="The correct answer"
-            hint={
-              draft.show_responses
-                ? 'Reveals the answer key to anyone who takes the test.'
-                : 'Needs "their own answers" above.'
-            }
-          />
-          <Check
-            checked={draft.show_explanation}
-            onChange={(next) => set('show_explanation', next)}
-            disabled={!draft.show_responses}
-            label="Your explanation for each question"
-            hint={!draft.show_responses ? 'Needs "their own answers" above.' : undefined}
-          />
-        </div>
+      <Panel title="After the test is submitted">
+        <p className="text-[14px]">
+          Candidates see only a confirmation that their answers were recorded. Scores, their
+          answers and the answer key are visible to you alone, on the{' '}
+          <strong className="font-semibold">Reports</strong> tab.
+        </p>
 
         <Field label="Closing message" htmlFor="s-conclusion" className="mt-4">
           <textarea
@@ -376,28 +344,6 @@ export default function SettingsTab({
           />
         </Field>
 
-        {draft.passing_percent !== null && (
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <Field label="Message when they pass" htmlFor="s-pass-msg">
-              <textarea
-                id="s-pass-msg"
-                className="ex-input"
-                rows={2}
-                value={draft.pass_message}
-                onChange={(event) => set('pass_message', event.target.value)}
-              />
-            </Field>
-            <Field label="Message when they fail" htmlFor="s-fail-msg">
-              <textarea
-                id="s-fail-msg"
-                className="ex-input"
-                rows={2}
-                value={draft.fail_message}
-                onChange={(event) => set('fail_message', event.target.value)}
-              />
-            </Field>
-          </div>
-        )}
       </Panel>
 
       <AdministratorsPanel
