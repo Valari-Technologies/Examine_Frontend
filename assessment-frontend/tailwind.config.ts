@@ -1,87 +1,111 @@
 import type { Config } from 'tailwindcss';
-import tailwindcssAnimate from 'tailwindcss-animate';
 
+/**
+ * Design tokens for Examine.
+ *
+ * Every value reads a CSS variable declared in src/index.css, so the palette
+ * has exactly one home. Change a variable there and the whole product follows —
+ * utilities (`text-muted`), component classes (`.ex-panel`) and inline tints
+ * alike.
+ */
 const config: Config = {
-  darkMode: ['class'],
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
-    container: {
-      center: true,
-      padding: '2rem',
-      screens: { '2xl': '1400px' },
-    },
     extend: {
       colors: {
-        /* CSC brand palette – used on the student login page & branding panels */
-        'csc-navy': {
-          DEFAULT: '#0f1b3d',
-          light: '#1a2d5a',
-          dark: '#0a1228',
+        brand: {
+          DEFAULT: 'rgb(var(--ex-brand) / <alpha-value>)',
+          dark: 'rgb(var(--ex-brand-dark) / <alpha-value>)',
+          light: 'rgb(var(--ex-brand-light) / <alpha-value>)',
+          tint: 'rgb(var(--ex-brand-tint) / <alpha-value>)',
         },
-        'csc-yellow': {
-          DEFAULT: '#f5c518',
-          light: '#ffd84d',
-        },
-        'csc-lavender': {
-          DEFAULT: '#eef0f8',
-          light: '#f5f6fb',
-        },
-        border: 'hsl(var(--border))',
-        input: 'hsl(var(--input))',
-        ring: 'hsl(var(--ring))',
-        background: 'hsl(var(--background))',
-        foreground: 'hsl(var(--foreground))',
-        primary: {
-          DEFAULT: 'hsl(var(--primary))',
-          foreground: 'hsl(var(--primary-foreground))',
-        },
-        secondary: {
-          DEFAULT: 'hsl(var(--secondary))',
-          foreground: 'hsl(var(--secondary-foreground))',
-        },
-        destructive: {
-          DEFAULT: 'hsl(var(--destructive))',
-          foreground: 'hsl(var(--destructive-foreground))',
-        },
-        muted: {
-          DEFAULT: 'hsl(var(--muted))',
-          foreground: 'hsl(var(--muted-foreground))',
-        },
+        // Coral, in two weights. `accent` is the bright one: rules, fills,
+        // borders and display numerals of 24px or more. `accent.ink` is the
+        // deep one, for coral text below that size — the bright coral holds
+        // 3:1 on cream, which large type can use and small type cannot.
         accent: {
-          DEFAULT: 'hsl(var(--accent))',
-          foreground: 'hsl(var(--accent-foreground))',
+          DEFAULT: 'rgb(var(--ex-accent) / <alpha-value>)',
+          ink: 'rgb(var(--ex-accent-ink) / <alpha-value>)',
+          tint: 'rgb(var(--ex-accent-tint) / <alpha-value>)',
         },
-        popover: {
-          DEFAULT: 'hsl(var(--popover))',
-          foreground: 'hsl(var(--popover-foreground))',
-        },
-        card: {
-          DEFAULT: 'hsl(var(--card))',
-          foreground: 'hsl(var(--card-foreground))',
-        },
+        green: 'rgb(var(--ex-green) / <alpha-value>)',
+        red: 'rgb(var(--ex-red) / <alpha-value>)',
+        amber: 'rgb(var(--ex-amber) / <alpha-value>)',
+        ink: 'rgb(var(--ex-ink) / <alpha-value>)',
+        muted: 'rgb(var(--ex-muted) / <alpha-value>)',
+        faint: 'rgb(var(--ex-faint) / <alpha-value>)',
+        line: 'rgb(var(--ex-line) / <alpha-value>)',
+        page: 'rgb(var(--ex-page) / <alpha-value>)',
+        soft: 'rgb(var(--ex-soft) / <alpha-value>)',
       },
       borderRadius: {
-        lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
+        // Crisp, not pillowy. Hairlines and right angles do the work here;
+        // large radii would make the whole thing read as a consumer app.
+        sm: '2px',
+        DEFAULT: '4px',
+        md: '4px',
+        lg: '6px',
+        xl: '10px',
+        '2xl': '14px',
+      },
+      boxShadow: {
+        card: '0 1px 2px -1px rgb(var(--ex-ink) / 0.06)',
+        lift: '0 10px 30px -18px rgb(var(--ex-ink) / 0.28)',
+        pop: '0 24px 60px -32px rgb(var(--ex-ink) / 0.35)',
+      },
+      maxWidth: {
+        content: '1080px',
+        narrow: '440px',
+        prose: '640px',
+      },
+      fontFamily: {
+        // The display face is a serif, and it is the brand. No download: every
+        // platform in the stack already has one of these.
+        serif: [
+          '"Iowan Old Style"',
+          '"Palatino Linotype"',
+          'Palatino',
+          '"Book Antiqua"',
+          'Georgia',
+          'Cambria',
+          '"Times New Roman"',
+          'serif',
+        ],
+        sans: [
+          '"Segoe UI Variable Text"',
+          '"Segoe UI"',
+          'system-ui',
+          '-apple-system',
+          'Inter',
+          'Roboto',
+          'Helvetica',
+          'Arial',
+          'sans-serif',
+        ],
+        mono: ['"JetBrains Mono"', 'Consolas', 'Monaco', 'Menlo', 'monospace'],
       },
       keyframes: {
-        'accordion-down': {
-          from: { height: '0' },
-          to: { height: 'var(--radix-accordion-content-height)' },
+        'ex-rise': {
+          from: { opacity: '0', transform: 'translateY(8px)' },
+          to: { opacity: '1', transform: 'none' },
         },
-        'accordion-up': {
-          from: { height: 'var(--radix-accordion-content-height)' },
-          to: { height: '0' },
+        'ex-fade': {
+          from: { opacity: '0' },
+          to: { opacity: '1' },
+        },
+        'ex-draw': {
+          from: { transform: 'scaleX(0)' },
+          to: { transform: 'scaleX(1)' },
         },
       },
       animation: {
-        'accordion-down': 'accordion-down 0.2s ease-out',
-        'accordion-up': 'accordion-up 0.2s ease-out',
+        rise: 'ex-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both',
+        fade: 'ex-fade 0.3s ease-out both',
+        draw: 'ex-draw 0.7s cubic-bezier(0.22, 1, 0.36, 1) both',
       },
     },
   },
-  plugins: [tailwindcssAnimate],
+  plugins: [],
 };
 
 export default config;

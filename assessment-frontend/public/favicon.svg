@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The Examine monogram: a geometric E on navy, drawn as paths rather than
+       text so it does not depend on a serif being installed. The bottom bar is
+       coral, which is the one highlight the whole product uses. -->
+  <rect width="32" height="32" rx="3" fill="#1d3557"/>
+  <g fill="#fcf8f1">
+    <rect x="10" y="8" width="3" height="16"/>
+    <rect x="10" y="8" width="12" height="3"/>
+    <rect x="10" y="14.5" width="9" height="3"/>
+  </g>
+  <rect x="10" y="21" width="12" height="3" fill="#e2694f"/>
+</svg>
