@@ -14,6 +14,7 @@ import {
   updateBankQuestion,
 } from '../api/tests';
 import Layout from '../components/Layout';
+import BankImport from './BankImport';
 import { Alert, EmptyState, Panel, Spinner } from '../components/ui';
 import { tidyNumber } from '../lib/format';
 import { QUESTION_TYPE_LABELS, type BankQuestion, type BankSubject } from '../types';
@@ -40,6 +41,8 @@ export default function QuestionBank() {
   const [chapterId, setChapterId] = useState<number | null>(null);
   const [newSubject, setNewSubject] = useState('');
   const [newChapter, setNewChapter] = useState<Record<number, string>>({});
+  const [importOpen, setImportOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -117,7 +120,20 @@ export default function QuestionBank() {
 
   return (
     <Layout>
-      <h1>Question bank</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1>Question bank</h1>
+        <button
+          type="button"
+          className="ex-btn-primary"
+          disabled={importOpen}
+          onClick={() => {
+            setNotice(null);
+            setImportOpen(true);
+          }}
+        >
+          Import questions
+        </button>
+      </div>
       <p className="ex-lede mt-2">
         Keep questions by subject and chapter. When you build an exam, pick them one by one or
         take a whole chapter.
@@ -127,6 +143,27 @@ export default function QuestionBank() {
         <Alert kind="error" className="mt-4">
           {failure}
         </Alert>
+      )}
+
+      {notice && (
+        <Alert kind="ok" className="mt-4">
+          {notice}
+        </Alert>
+      )}
+
+      {importOpen && !loading && (
+        <div className="mt-6">
+          <BankImport
+            subjects={subjects}
+            onClose={() => setImportOpen(false)}
+            onDone={(message, firstChapterId) => {
+              setNotice(message);
+              if (!message.startsWith('Partially')) setImportOpen(false);
+              if (firstChapterId !== null) setChapterId(firstChapterId);
+              void load();
+            }}
+          />
+        </div>
       )}
 
       {loading ? (
