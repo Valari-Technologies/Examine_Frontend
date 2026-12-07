@@ -1,0 +1,722 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Examine — the design system.
+ *
+ * The look is editorial rather than app-like: cream paper instead of cool grey,
+ * a serif display face against a sans body, hairline rules doing the work that
+ * borders and shadows usually do, and coral used only for marks and rules. Ink
+ * is a very dark navy; nothing is pure #000 or #fff except the card surface
+ * itself.
+ *
+ * Restraint is the whole point. One primary (navy), one highlight (coral),
+ * crisp 4px corners, and a lot of air. A gradient or a 16px radius would pull
+ * it straight back into generic-SaaS territory.
+ *
+ * Coral comes in two weights, and the distinction is not decorative: the bright
+ * one holds 3:1, which is enough for rules, fills and display numerals but not
+ * for small text, so anything under 24px uses accent-ink instead.
+ *
+ * Every colour is a space-separated RGB triple so Tailwind can apply an alpha
+ * to it (`bg-brand/10`). Changing the palette is editing this block and nothing
+ * else; tailwind.config.ts only points at these names.
+ */
+
+@layer base {
+  :root {
+    --ex-brand: 29 53 87; /* navy — primary actions, links */
+    --ex-brand-dark: 20 40 68; /* hover/active */
+    --ex-brand-light: 74 107 150; /* on dark, secondary marks */
+    --ex-brand-tint: 232 237 244; /* selected rows, soft fills */
+
+    --ex-accent: 226 105 79; /* coral — rules, fills, display numerals */
+    --ex-accent-ink: 166 61 38; /* deep coral — coral text under 24px */
+    --ex-accent-tint: 253 236 231;
+
+    --ex-green: 47 107 79; /* correct, pass */
+    --ex-red: 155 28 46; /* incorrect, destructive — kept cooler
+                                      than coral so the two never read alike */
+    --ex-amber: 138 90 22; /* partial, pending, warnings */
+
+    --ex-ink: 23 32 46; /* body text, near-black navy */
+    --ex-muted: 95 107 122; /* secondary text */
+    --ex-faint: 200 205 213; /* disabled glyphs, "not seen" */
+    --ex-line: 230 220 205; /* hairlines, warmed by the paper */
+    --ex-soft: 245 239 228; /* panel heads, table heads, wells */
+    --ex-page: 252 248 241; /* cream paper */
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* Headings are the serif, and they are the brand. Tight leading and a small
+     negative tracking keep a 48px line from sprawling. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-serif font-normal text-ink;
+  }
+
+  h1 {
+    @apply text-[30px] leading-[1.15] tracking-[-0.01em];
+  }
+  h2 {
+    @apply text-[22px] leading-snug;
+  }
+  h3 {
+    @apply text-[17px] leading-snug;
+  }
+
+  a {
+    @apply text-brand underline decoration-line underline-offset-[3px] transition-colors;
+  }
+
+  a:hover {
+    @apply text-brand-dark decoration-accent;
+  }
+
+  /* A visible focus ring everywhere, since the whole product is forms. */
+  :focus-visible {
+    @apply outline-none ring-1 ring-brand ring-offset-2 ring-offset-page;
+  }
+
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  ::selection {
+    background: rgb(var(--ex-accent) / 0.18);
+  }
+
+  .ex-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--ex-faint)) transparent;
+  }
+  .ex-scroll::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+  }
+  .ex-scroll::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-faint;
+  }
+  .ex-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  /* ---------------------------------------------------------------- */
+  /* Panels — the white card that holds nearly everything             */
+  /* ---------------------------------------------------------------- */
+  .ex-panel {
+    @apply rounded border border-line bg-white;
+  }
+
+  /* Panel titles are sans small-caps labels, not serif: the serif is reserved
+     for page-level headings, so a page does not end up with nine of them. */
+  .ex-panel-head {
+    @apply flex items-center gap-3 rounded-t border-b border-line bg-soft px-4
+           py-2.5 font-sans text-[11px] font-semibold uppercase tracking-[0.1em]
+           text-muted;
+  }
+
+  .ex-panel-body {
+    @apply p-4 sm:p-5;
+  }
+
+  .ex-well {
+    @apply rounded border border-line bg-soft p-3;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Buttons                                                          */
+  /* ---------------------------------------------------------------- */
+  .ex-btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded
+           border px-4 py-2 font-sans text-[13px] font-medium leading-none
+           no-underline transition-colors duration-150
+           disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .ex-btn-primary {
+    @apply ex-btn border-brand bg-brand text-white
+           hover:border-brand-dark hover:bg-brand-dark hover:text-white hover:no-underline;
+  }
+
+  .ex-btn-default {
+    @apply ex-btn border-line bg-white text-ink
+           hover:border-faint hover:bg-soft hover:text-ink hover:no-underline;
+  }
+
+  .ex-btn-ghost {
+    @apply ex-btn border-transparent bg-transparent text-muted
+           hover:bg-soft hover:text-ink hover:no-underline;
+  }
+
+  .ex-btn-danger {
+    @apply ex-btn border-red bg-red text-white
+           hover:bg-red/90 hover:text-white hover:no-underline;
+  }
+
+  /* The marketing call to action: letterspaced small caps, generous padding. */
+  .ex-btn-lg {
+    @apply px-6 py-3 text-[12px] font-semibold uppercase tracking-[0.14em];
+  }
+
+  .ex-btn-sm {
+    @apply gap-1 px-2.5 py-1.5 text-[12px];
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Forms                                                            */
+  /* ---------------------------------------------------------------- */
+  .ex-label {
+    @apply mb-1.5 block font-sans text-[11px] font-semibold uppercase
+           tracking-[0.08em] text-muted;
+  }
+
+  .ex-hint {
+    @apply mt-1.5 text-[12px] leading-relaxed text-muted;
+  }
+
+  .ex-input {
+    @apply block w-full rounded border border-line bg-white px-3 py-2
+           font-sans text-[14px] text-ink transition
+           placeholder:text-faint
+           hover:border-faint
+           focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand
+           disabled:cursor-not-allowed disabled:bg-soft disabled:text-muted;
+  }
+
+  .ex-select {
+    @apply ex-input cursor-pointer pr-9;
+  }
+
+  .ex-checkbox {
+    @apply h-4 w-4 cursor-pointer rounded-sm border-faint text-brand
+           transition focus:ring-1 focus:ring-brand;
+  }
+
+  .ex-error {
+    @apply mt-1.5 text-[12px] font-medium text-red;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Tabs — the builder's Settings / Questions / Publish / Reports     */
+  /* ---------------------------------------------------------------- */
+  /* Underline tabs on a hairline, not pills in a tray: the admin area should
+     read like a document's sections. */
+  .ex-tabs {
+    @apply ex-scroll flex items-end gap-6 overflow-x-auto border-b border-line;
+  }
+
+  .ex-tab {
+    @apply -mb-px shrink-0 border-b-2 border-transparent pb-2.5 pt-1
+           font-sans text-[11px] font-semibold uppercase tracking-[0.1em]
+           text-muted no-underline transition-colors
+           hover:border-faint hover:text-ink hover:no-underline;
+  }
+
+  .ex-tab-active {
+    @apply border-accent text-ink hover:border-accent hover:text-ink;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Tables                                                           */
+  /* ---------------------------------------------------------------- */
+  .ex-table {
+    @apply w-full font-sans text-[14px];
+  }
+
+  .ex-table th {
+    @apply border-b border-line bg-soft px-3 py-2 text-left text-[10px]
+           font-semibold uppercase tracking-[0.1em] text-muted;
+  }
+
+  .ex-table td {
+    @apply border-b border-line px-3 py-2.5 align-middle;
+  }
+
+  .ex-table tbody tr {
+    @apply transition-colors;
+  }
+
+  .ex-table tbody tr:hover {
+    @apply bg-soft/70;
+  }
+
+  .ex-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Badges and chips                                                 */
+  /* ---------------------------------------------------------------- */
+  .ex-badge {
+    @apply inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-0.5
+           font-sans text-[10px] font-semibold uppercase tracking-[0.08em];
+  }
+
+  .ex-badge-neutral {
+    @apply ex-badge border-line bg-soft text-muted;
+  }
+  .ex-badge-brand {
+    @apply ex-badge border-brand/25 bg-brand-tint text-brand;
+  }
+  .ex-badge-ok {
+    @apply ex-badge border-green/25 bg-green/5 text-green;
+  }
+  .ex-badge-warn {
+    @apply ex-badge border-amber/25 bg-amber/5 text-amber;
+  }
+  .ex-badge-danger {
+    @apply ex-badge border-red/25 bg-red/5 text-red;
+  }
+
+  .ex-chip {
+    @apply inline-flex items-center gap-1.5 rounded-sm border border-line
+           bg-white px-2 py-0.5 font-sans text-[12px] text-muted;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Messages                                                         */
+  /* ---------------------------------------------------------------- */
+  .ex-alert {
+    @apply rounded border px-4 py-3 font-sans text-[13px] leading-relaxed;
+  }
+
+  .ex-alert-error {
+    @apply ex-alert border-red/20 border-l-2 border-l-red bg-red/5 text-red;
+  }
+  .ex-alert-warn {
+    @apply ex-alert border-amber/20 border-l-2 border-l-amber bg-amber/5 text-amber;
+  }
+  .ex-alert-ok {
+    @apply ex-alert border-green/20 border-l-2 border-l-green bg-green/5 text-green;
+  }
+  .ex-alert-info {
+    @apply ex-alert border-line border-l-2 border-l-accent bg-soft text-ink;
+  }
+
+  /* A monospace chip for test URLs and passcodes — things to be copied. */
+  .ex-code {
+    @apply rounded-sm border border-line bg-soft px-1.5 py-0.5 font-mono
+           text-[13px] text-ink;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Editorial helpers — the landing and the static pages             */
+  /* ---------------------------------------------------------------- */
+  /* A letterspaced label above a heading. Brass, and small enough to whisper. */
+  .ex-eyebrow {
+    @apply font-sans text-[10px] font-semibold uppercase tracking-[0.18em] text-accent-ink;
+  }
+
+  .ex-display {
+    @apply font-serif font-normal leading-[1.08] tracking-[-0.015em];
+  }
+
+  /* A 1px brass rule, 40px wide: the section divider used throughout. */
+  .ex-rule {
+    @apply h-px w-10 border-0 bg-accent;
+  }
+
+  .ex-lede {
+    @apply font-serif text-[19px] leading-[1.65] text-muted;
+  }
+
+  /* A real drop cap on the opening paragraph of a section. */
+  .ex-dropcap::first-letter {
+    @apply float-left mr-2 font-serif text-[52px] font-normal leading-[0.82] text-brand;
+    padding-top: 4px;
+  }
+
+  /* A definition row: a hairline, a term, its explanation. The feature list is
+     built from these rather than from cards. */
+  .ex-entry {
+    @apply grid gap-1 border-t border-line py-4 sm:grid-cols-[180px_1fr] sm:gap-6;
+  }
+
+  .ex-entry-term {
+    @apply font-sans text-[11px] font-semibold uppercase tracking-[0.1em] text-muted;
+  }
+
+  /* Numerals in the editorial lists: coral, serif, oversized. */
+  .ex-numeral {
+    @apply font-serif text-[28px] leading-none text-accent;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Motion                                                           */
+  /* ---------------------------------------------------------------- */
+  /* Scroll reveal. The class pair is driven by Reveal.tsx rather than a
+     scroll handler, so nothing runs on the main thread per frame. */
+  .ex-reveal {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ex-reveal-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Above-the-fold masthead entrance: plays immediately on mount without
+     waiting on IntersectionObserver, with restrained editorial stagger. */
+  .ex-hero-in .ex-hero-step {
+    animation: ex-hero-settle 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .ex-hero-in .ex-hero-step-1 {
+    animation-delay: 40ms;
+  }
+  .ex-hero-in .ex-hero-step-2 {
+    animation-delay: 100ms;
+  }
+  .ex-hero-in .ex-hero-step-3 {
+    animation-delay: 160ms;
+  }
+  .ex-hero-in .ex-hero-step-4 {
+    animation-delay: 220ms;
+  }
+
+  @keyframes ex-hero-settle {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* A rule that draws itself left to right when it enters. */
+  .ex-rule-draw {
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ex-reveal-in .ex-rule-draw,
+  .ex-rule-draw.ex-reveal-in {
+    transform: scaleX(1);
+  }
+
+  .ex-hero-in .ex-rule-draw {
+    animation: ex-rule-mount 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes ex-rule-mount {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Line art that inks itself in. Paired with pathLength="1" on the path, so
+     one dash length works whatever the real geometry measures. */
+  .ex-ink {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ex-reveal-in .ex-ink,
+  .group:hover .ex-ink {
+    stroke-dashoffset: 0;
+  }
+
+  .ex-hero-in .ex-ink {
+    animation: ex-ink-mount 0.8s cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
+  }
+
+  @keyframes ex-ink-mount {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Landing-page furniture                                           */
+  /* ---------------------------------------------------------------- */
+  /* The hand-drawn coral underline beneath a headline phrase. */
+  .ex-swash {
+    @apply pointer-events-none absolute left-0 right-0 -bottom-2 h-3 w-full text-accent;
+  }
+
+  /* One of the three idea cards. Crisp architectural lift without 3D text blur. */
+  .ex-pillar {
+    @apply relative border border-line bg-white p-6;
+    transition:
+      transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ex-pillar-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px -20px rgb(var(--ex-ink) / 0.22);
+    @apply border-accent/60;
+  }
+
+  /* A cell in the interactive marks grid. */
+  .ex-cell {
+    @apply grid h-7 w-7 place-items-center border border-transparent
+           text-[13px] transition-all duration-150;
+  }
+
+  .ex-cell-lit {
+    @apply border-accent/45 bg-accent-tint;
+    transform: scale(1.05);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Depth                                                            */
+  /* ---------------------------------------------------------------- */
+  /* A scene owns the vanishing point; everything inside it is projected
+     towards that point rather than drawn flat. */
+  .ex-scene {
+    perspective: 1400px;
+    perspective-origin: 50% 40%;
+  }
+
+  .ex-scene-near {
+    perspective: 900px;
+  }
+
+  /* The surface that rotates. Tilt.tsx drives --ex-rx / --ex-ry smoothly via
+     requestAnimationFrame so there is no competing CSS transition lag. */
+  .ex-tilt {
+    transform: rotateX(var(--ex-rx, 0deg)) rotateY(var(--ex-ry, 0deg));
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  /* Anything inside a tilt that should sit above the surface. */
+  .ex-pop {
+    transform: translateZ(28px);
+    transform-style: preserve-3d;
+  }
+
+  .ex-pop-sm {
+    transform: translateZ(14px);
+  }
+
+  .ex-pop-hover {
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .group:hover .ex-pop-hover {
+    transform: translateY(-2px);
+  }
+
+  /* The sheets stacked behind the top one. */
+  .ex-sheet {
+    @apply pointer-events-none absolute inset-0 border border-line bg-white;
+  }
+
+  .ex-sheet-1 {
+    transform: translateZ(-26px) translate(14px, 12px) rotate(1.1deg);
+  }
+
+  .ex-sheet-2 {
+    transform: translateZ(-52px) translate(26px, 24px) rotate(2.2deg);
+    @apply bg-soft;
+  }
+
+  /* The pool of shade a raised object casts. */
+  .ex-shadow-pool {
+    @apply pointer-events-none absolute left-[6%] right-[6%] -bottom-6 h-10;
+    background: radial-gradient(
+      50% 50% at 50% 50%,
+      rgb(var(--ex-brand) / 0.16) 0%,
+      rgb(var(--ex-brand) / 0.06) 45%,
+      transparent 72%
+    );
+    filter: blur(6px);
+    transform: translateZ(-60px);
+  }
+
+  .ex-shadow-reactive {
+    transform: translateZ(-64px)
+      translate3d(calc(var(--ex-px, 0) * -10px), calc(var(--ex-py, 0) * -6px), 0);
+  }
+
+  /* Letterpress: the figure is pressed into the paper rather than printed on
+     it. */
+  .ex-emboss {
+    text-shadow:
+      0 1px 0 rgb(255 255 255 / 0.9),
+      0 -1px 0 rgb(var(--ex-ink) / 0.14);
+  }
+
+  /* The masthead scene: a nearer vanishing point so the 3D planes separate
+     cleanly when tilted by the pointer. */
+  .ex-scene-hero {
+    perspective: 1150px;
+    perspective-origin: 54% 38%;
+  }
+
+  /* Crisp once-only editorial entrance for the 3D hero planes (no idle loops). */
+  .ex-stage-item {
+    animation: ex-stage-enter 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .ex-stage-delay-1 {
+    animation-delay: 40ms;
+  }
+  .ex-stage-delay-2 {
+    animation-delay: 90ms;
+  }
+  .ex-stage-delay-3 {
+    animation-delay: 180ms;
+  }
+  .ex-stage-delay-4 {
+    animation-delay: 240ms;
+  }
+  .ex-stage-delay-5 {
+    animation-delay: 300ms;
+  }
+
+  @keyframes ex-stage-enter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Interactive 3D attribute tiles inside the hero folio. */
+  .ex-attr-tile {
+    transform: translateZ(0);
+    transition:
+      transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ex-attr-tile:hover {
+    transform: translateZ(14px);
+    box-shadow: 0 10px 22px -16px rgb(var(--ex-ink) / 0.24);
+  }
+
+  .ex-attr-tile-active {
+    transform: translateZ(18px);
+    box-shadow: 0 12px 26px -16px rgb(var(--ex-ink) / 0.26);
+  }
+
+  /* Floating satellite controls subtly lift closer on hover. */
+  .ex-satellite {
+    transition:
+      transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ex-satellite:hover {
+    transform: translateZ(12px);
+  }
+
+  /* Mark-ring progress arc: draws smoothly once on entrance. */
+  .ex-ring-progress {
+    stroke-dasharray: 94 100;
+    animation: ex-ring-draw 0.85s cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
+  }
+
+  @keyframes ex-ring-draw {
+    from {
+      stroke-dasharray: 0 100;
+    }
+    to {
+      stroke-dasharray: 94 100;
+    }
+  }
+
+  /* A specimen arriving as the switcher changes: crisp editorial settle. */
+  .ex-panel-enter {
+    animation: ex-panel-settle 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes ex-panel-settle {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  figcaption {
+    @apply font-sans text-[11px] uppercase tracking-[0.1em] text-muted;
+  }
+}
+
+/* Nobody who has asked the system to stop animating things should have to ask
+   twice: kill every transition and reveal, and show the content outright. */
+@media (prefers-reduced-motion: reduce) {
+  .ex-reveal,
+  .ex-reveal-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .ex-rule-draw {
+    transform: scaleX(1);
+    transition: none;
+    animation: none !important;
+  }
+
+  .ex-ink {
+    stroke-dashoffset: 0;
+    transition: none;
+    animation: none !important;
+  }
+
+  .animate-rise,
+  .animate-fade,
+  .animate-draw,
+  .ex-hero-step,
+  .ex-stage-item,
+  .ex-ring-progress,
+  .ex-panel-enter {
+    animation: none !important;
+  }
+
+  /* Keep layered 3D depth static without motion or hover displacement. */
+  .ex-pop-hover,
+  .ex-pillar-lift,
+  .ex-attr-tile,
+  .ex-attr-tile-active,
+  .ex-satellite,
+  .ex-cell-lit {
+    transform: none !important;
+    transition: none !important;
+  }
+}
