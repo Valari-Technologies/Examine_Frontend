@@ -1,4 +1,4 @@
-"""ASGI config for CSC Online Exam Portal."""
+"""ASGI config for Examine."""
 import os
 
 from django.core.asgi import get_asgi_application

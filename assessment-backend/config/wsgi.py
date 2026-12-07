@@ -1,4 +1,4 @@
-"""WSGI config for CSC Online Exam Portal."""
+"""WSGI config for Examine."""
 import os
 
 from django.core.wsgi import get_wsgi_application

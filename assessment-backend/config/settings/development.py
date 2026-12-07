@@ -23,6 +23,10 @@ REST_FRAMEWORK['DEFAULT_THROTTLE_RATES'] = {  # noqa: F405
     'login': '1000/minute',
     'password_reset': '1000/hour',
     'password_setup': '1000/hour',
+    'test_create': '1000/hour',
+    'test_admin_login': '1000/minute',
+    'admin_invite': '1000/minute',
+    'attempt_start': '1000/hour',
 }
 
 # CSP in development: report-only mode so violations log to

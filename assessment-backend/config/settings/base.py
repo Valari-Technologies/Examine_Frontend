@@ -1,10 +1,11 @@
-"""Base Django settings for CSC Online Exam Portal."""
+"""Base Django settings for Examine."""
 import os
 from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
 import environ
+from corsheaders.defaults import default_headers as cors_default_headers
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -45,7 +46,6 @@ DJANGO_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'django.contrib.sites',
 ]
 
 THIRD_PARTY_APPS = [
@@ -54,31 +54,15 @@ THIRD_PARTY_APPS = [
     'rest_framework_simplejwt.token_blacklist',
     'corsheaders',
     'django_filters',
-    'allauth',
-    'allauth.account',
-    'allauth.socialaccount',
-    'allauth.socialaccount.providers.google',
 ]
 
 LOCAL_APPS = [
     'apps.authentication',
-    'apps.schools',
-    'apps.academics',
-    'apps.teachers',
-    'apps.students',
-    'apps.questions',
-    'apps.tests',
-    'apps.exams',
-    'apps.results',
-    'apps.reports',
-    'apps.notifications',
-    'apps.audit',
-    'apps.support',
+    'apps.quizzes',
+    'apps.taking',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
-
-SITE_ID = 1
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
@@ -91,7 +75,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'allauth.account.middleware.AccountMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -134,7 +117,6 @@ AUTH_USER_MODEL = 'authentication.User'
 
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
-    'allauth.account.auth_backends.AuthenticationBackend',
 ]
 
 # The one place the password length lives. Every serializer reads it from here via
@@ -148,7 +130,6 @@ AUTH_PASSWORD_VALIDATORS = [
      'OPTIONS': {'min_length': PASSWORD_MIN_LENGTH}},
     {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
-    {'NAME': 'apps.authentication.validators.PasswordComplexityValidator'},
 ]
 
 # Django REST Framework
@@ -177,6 +158,13 @@ REST_FRAMEWORK = {
         'login': '5/minute',
         'password_reset': '3/hour',
         'password_setup': '5/hour',
+        # Public, unauthenticated endpoints. Creating a test and starting an
+        # attempt both need no account, so rate limits are the only thing
+        # standing between them and abuse.
+        'test_create': '60/hour',
+        'test_admin_login': '10/minute',
+        'admin_invite': '30/hour',
+        'attempt_start': '30/hour',
     },
 }
 
@@ -195,37 +183,24 @@ SIMPLE_JWT = {
 }
 
 # CORS
+# Overridden by the CORS_ALLOWED_ORIGINS env var in any real deployment.
 CORS_ALLOWED_ORIGINS = [
-    "https://csc-exam-portal-frontend-72jt8ifhf-mk-15a8.vercel.app",
     "http://localhost:5173",  # vite dev
+    "http://localhost:3000",
 ]
 CORS_ALLOW_CREDENTIALS = True
 
-# django-allauth (Google OAuth)
-# Note: these replace the deprecated ACCOUNT_AUTHENTICATION_METHOD /
-# ACCOUNT_EMAIL_REQUIRED / ACCOUNT_USERNAME_REQUIRED settings.
-ACCOUNT_EMAIL_VERIFICATION = 'optional'
-ACCOUNT_LOGIN_METHODS = {'email'}
-ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
-ACCOUNT_USER_MODEL_USERNAME_FIELD = None
-
-# The Google OAuth 2.0 Web client ID. It is the audience ("Continue with Google" id_tokens are
-# minted for it), so /auth/google/ REQUIRES it — sign-in fails closed while it is blank.
-# It must be the SAME value as the frontend's VITE_GOOGLE_CLIENT_ID.
-GOOGLE_CLIENT_ID = env('GOOGLE_CLIENT_ID', default='')
-GOOGLE_CLIENT_SECRET = env('GOOGLE_CLIENT_SECRET', default='')
-
-SOCIALACCOUNT_PROVIDERS = {
-    'google': {
-        'APP': {
-            'client_id': GOOGLE_CLIENT_ID,
-            'secret': GOOGLE_CLIENT_SECRET,
-            'key': '',
-        },
-        'SCOPE': ['profile', 'email'],
-        'AUTH_PARAMS': {'access_type': 'online'},
-    },
-}
+# The two credentials this product invented travel in custom headers, and a
+# header the preflight does not name is a header the browser refuses to send.
+# Without these two lines every builder and every attempt request fails before
+# it leaves the browser — and fails as a network error, so the UI can only say
+# "cannot reach the server" while curl, which does not do preflights, works
+# perfectly. Allowing the origin is not enough; headers are a separate list.
+CORS_ALLOW_HEADERS = (
+    *cors_default_headers,
+    'x-test-token',     # admin of one exam, from its password
+    'x-attempt-token',  # one candidate's attempt in progress
+)
 
 # Frontend URL (used in password reset emails)
 FRONTEND_URL = env('FRONTEND_URL', default='http://localhost:5173')
@@ -241,7 +216,7 @@ EMAIL_TIMEOUT = env('EMAIL_TIMEOUT')
 # Default From email; use the authenticated SMTP account when no sender is specified.
 DEFAULT_FROM_EMAIL = env(
     'DEFAULT_FROM_EMAIL',
-    default=EMAIL_HOST_USER or 'noreply@csc-exam-portal.local',
+    default=EMAIL_HOST_USER or 'noreply@examine.local',
 )
 
 # Password reset link validity (seconds)
@@ -340,23 +315,3 @@ if os.environ.get('VERCEL') == '1':
     
     CORS_ALLOW_ALL_ORIGINS = True
     CORS_ORIGIN_ALLOW_ALL = True
-
-# === Media Storage configuration (AWS S3 or Cloudinary) ===
-if os.environ.get('AWS_STORAGE_BUCKET_NAME'):
-    # AWS S3 Storage Setup
-    INSTALLED_APPS.append('storages')
-    DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
-    AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
-    AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
-    AWS_STORAGE_BUCKET_NAME = os.environ.get('AWS_STORAGE_BUCKET_NAME')
-    AWS_S3_REGION_NAME = os.environ.get('AWS_S3_REGION_NAME', 'us-east-1')
-    AWS_S3_CUSTOM_DOMAIN = f'{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com'
-    AWS_S3_FILE_OVERWRITE = False
-    AWS_DEFAULT_ACL = None
-elif os.environ.get('CLOUDINARY_URL'):
-    # Cloudinary Storage Setup
-    INSTALLED_APPS.insert(0, 'cloudinary_storage')
-    INSTALLED_APPS.append('cloudinary')
-    DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
-
-

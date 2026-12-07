@@ -33,6 +33,10 @@ REST_FRAMEWORK = {  # noqa: F405
         'login': '100000/minute',
         'password_reset': '100000/minute',
         'password_setup': '100000/minute',
+        'test_create': '100000/minute',
+        'test_admin_login': '100000/minute',
+        'admin_invite': '100000/minute',
+        'attempt_start': '100000/minute',
     },
 }
 

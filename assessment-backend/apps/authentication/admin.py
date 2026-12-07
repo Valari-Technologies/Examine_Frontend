@@ -1,35 +1,24 @@
+"""Author admin."""
 from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from .models import RefreshToken, User
+from .models import User
 
 
 @admin.register(User)
-class UserAdmin(DjangoUserAdmin):
-    list_display = ('email', 'full_name', 'role', 'school', 'is_active', 'is_verified', 'created_at')
-    list_filter = ('role', 'is_active', 'is_verified', 'school')
-    search_fields = ('email', 'full_name')
-    ordering = ('-created_at',)
+class UserAdmin(BaseUserAdmin):
+    list_display = ['email', 'full_name', 'is_member', 'is_active', 'is_staff', 'date_joined']
+    list_filter = ['is_member', 'is_active', 'is_staff']
+    search_fields = ['email', 'full_name']
+    ordering = ['-date_joined']
+
     fieldsets = (
         (None, {'fields': ('email', 'password')}),
-        ('Profile', {'fields': ('full_name', 'role', 'school', 'profile_picture')}),
-        ('OAuth', {'fields': ('oauth_provider', 'oauth_id')}),
-        ('Status', {'fields': ('is_active', 'is_verified', 'is_staff', 'is_superuser')}),
-        ('Permissions', {'fields': ('groups', 'user_permissions')}),
-        ('Important dates', {'fields': ('last_login',)}),
+        ('Profile', {'fields': ('full_name',)}),
+        ('Membership', {'fields': ('is_member',)}),
+        ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
+        ('Dates', {'fields': ('last_login', 'date_joined')}),
     )
     add_fieldsets = (
-        (None, {
-            'classes': ('wide',),
-            'fields': ('email', 'full_name', 'role', 'school', 'password1', 'password2'),
-        }),
+        (None, {'classes': ('wide',), 'fields': ('email', 'full_name', 'password1', 'password2')}),
     )
-    readonly_fields = ('last_login',)
-
-
-@admin.register(RefreshToken)
-class RefreshTokenAdmin(admin.ModelAdmin):
-    list_display = ('user', 'expires_at', 'revoked', 'created_at')
-    list_filter = ('revoked',)
-    search_fields = ('user__email',)
-    readonly_fields = ('token', 'created_at')
