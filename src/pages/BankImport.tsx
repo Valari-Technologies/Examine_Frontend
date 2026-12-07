@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { errorMessage } from '../api/client';
-import { createBankQuestion, createChapter, createSubject } from '../api/tests';
+import { createSubject, importBankCsv } from '../api/tests';
 import { Alert, Panel } from '../components/ui';
 import {
   bankTemplateCsv,
@@ -30,15 +30,15 @@ export default function BankImport({
     subjects[0] ? String(subjects[0].id) : NEW_SUBJECT,
   );
   const [newSubjectName, setNewSubjectName] = useState('');
-  const [fileName, setFileName] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const fileName = file?.name ?? null;
   const [rows, setRows] = useState<ParsedBankRow[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
   const [failure, setFailure] = useState<string | null>(null);
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [busy, setBusy] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const groups = groupByChapter(rows);
-  const busy = progress !== null;
 
   function downloadTemplate() {
     const blob = new Blob(['\uFEFF' + bankTemplateCsv()], { type: 'text/csv;charset=utf-8' });
@@ -53,11 +53,12 @@ export default function BankImport({
   }
 
   async function onFile(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+    const chosen = event.target.files?.[0];
     event.target.value = '';
-    if (!file) return;
+    if (!chosen) return;
     setFailure(null);
-    setFileName(file.name);
+    setFile(chosen);
+    const file = chosen;
     if (!/\.csv$/i.test(file.name)) {
       setRows([]);
       setErrors([
@@ -71,11 +72,9 @@ export default function BankImport({
   }
 
   async function runImport() {
+    if (!file) return;
     setFailure(null);
-    const total = rows.length;
-    let done = 0;
-    let firstChapterId: number | null = null;
-    setProgress({ done, total });
+    setBusy(true);
     try {
       let subject: BankSubject | undefined;
       if (subjectChoice === NEW_SUBJECT) {
@@ -87,46 +86,34 @@ export default function BankImport({
       }
       if (!subject) throw new Error('Pick a subject.');
 
-      const existing = new Map(
-        (subject.chapters ?? []).map((c) => [c.name.trim().toLowerCase(), c.id]),
-      );
-      for (const group of groups) {
-        let chapterId = existing.get(group.name.toLowerCase());
-        if (chapterId === undefined) {
-          chapterId = (await createChapter(subject.id, group.name)).id;
-          existing.set(group.name.toLowerCase(), chapterId);
-        }
-        firstChapterId ??= chapterId;
-        for (const row of group.rows) {
-          try {
-            await createBankQuestion(chapterId, row.payload);
-          } catch (error) {
-            throw new Error(
-              `Row ${row.line}: ${errorMessage(error, 'the server refused this question')}`,
-            );
-          }
-          done++;
-          setProgress({ done, total });
-        }
-      }
+      // One request: the server splits the file into chapters and saves all
+      // of it or none of it, so a bad row never leaves half a file behind.
+      const result = await importBankCsv(subject.id, file);
+      const chapterCount = Object.keys(result.by_chapter).length;
+      const firstName = groups[0]?.name.toLowerCase();
+      const firstChapter =
+        result.subject.chapters.find((c) => c.name.toLowerCase() === firstName) ??
+        result.subject.chapters[0];
       onDone(
-        `Imported ${total} question${total === 1 ? '' : 's'} into ${groups.length} chapter${
-          groups.length === 1 ? '' : 's'
+        `Imported ${result.created} question${result.created === 1 ? '' : 's'} into ${chapterCount} chapter${
+          chapterCount === 1 ? '' : 's'
         } of ${subject.name}.`,
-        firstChapterId,
+        firstChapter?.id ?? null,
       );
     } catch (error) {
-      const message = error instanceof Error && !('isAxiosError' in error)
-        ? error.message
-        : errorMessage(error, 'Import failed.');
-      setFailure(
-        done > 0
-          ? `${message} ${done} of ${total} questions were imported before this; remove them from the file before retrying.`
-          : message,
-      );
-      if (done > 0) onDone(`Partially imported: ${done} of ${total}.`, firstChapterId);
+      const serverErrors = (error as { response?: { data?: { errors?: unknown } } })?.response?.data
+        ?.errors;
+      if (Array.isArray(serverErrors) && serverErrors.length > 0) {
+        setErrors(serverErrors.map(String));
+      } else {
+        setFailure(
+          error instanceof Error && !('isAxiosError' in error)
+            ? error.message
+            : errorMessage(error, 'Import failed. Nothing was imported.'),
+        );
+      }
     } finally {
-      setProgress(null);
+      setBusy(false);
     }
   }
 
@@ -250,7 +237,7 @@ export default function BankImport({
             disabled={busy}
             onClick={() => void runImport()}
           >
-            {progress ? `Importing ${progress.done}/${progress.total}…` : 'Import into bank'}
+            {busy ? 'Importing…' : 'Import into bank'}
           </button>
         </div>
       )}

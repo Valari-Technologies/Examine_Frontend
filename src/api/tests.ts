@@ -464,6 +464,28 @@ export async function deleteBankQuestion(id: number) {
   await api.delete(`bank/questions/${id}/`);
 }
 
+export interface BankImportResult {
+  created: number;
+  chapters_created: string[];
+  by_chapter: Record<string, number>;
+  subject: BankSubject;
+}
+
+/**
+ * Upload a bank CSV into a subject in one request. The server files each row
+ * under the chapter it names (creating missing chapters) and saves all of it
+ * or none of it.
+ */
+export async function importBankCsv(subjectId: number, file: File) {
+  const form = new FormData();
+  form.append('file', file);
+  // Multipart named explicitly; see importQuestions for why.
+  const { data } = await api.post<BankImportResult>(`bank/subjects/${subjectId}/import/`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return data;
+}
+
 /** Copy bank questions onto an exam: single questions, whole chapters, or both. */
 export async function addFromBank(
   publicId: string,
