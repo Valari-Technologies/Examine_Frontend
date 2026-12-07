@@ -17,7 +17,7 @@ import axios, { AxiosError, AxiosRequestConfig, InternalAxiosRequestConfig } fro
  * when what they actually need is the test's password prompt.
  */
 
-const API_BASE = `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api/v1/`;
+const API_BASE = `${(import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '')}/api/v1/`;
 
 export const ACCESS_TOKEN_KEY = 'tm_access_token';
 export const REFRESH_TOKEN_KEY = 'tm_refresh_token';
