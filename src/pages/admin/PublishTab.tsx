@@ -329,12 +329,6 @@ export default function PublishTab({
           )}
 
 
-          {test.response_limit !== null && (
-            <Alert kind="info" className="mt-3">
-              This free test accepts {test.response_limit} responses, and has had{' '}
-              {test.response_count}. Archiving old results frees up room.
-            </Alert>
-          )}
         </Panel>
       )}
     </div>

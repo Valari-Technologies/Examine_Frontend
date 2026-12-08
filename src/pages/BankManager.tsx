@@ -95,35 +95,26 @@ export default function BankManager({ onChanged }: { onChanged?: () => void }) {
     .flatMap((subject) => subject.chapters.map((chapter) => ({ subject, chapter })))
     .find(({ chapter }) => chapter.id === chapterId);
 
-  const totalQuestions = subjects.reduce(
-    (sum, s) => sum + s.chapters.reduce((n, c) => n + c.question_count, 0),
-    0,
-  );
 
   if (loading) return <Spinner label="Loading your bank…" />;
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13px] text-muted">
-          {subjects.length} subject{subjects.length === 1 ? '' : 's'} ·{' '}
-          {subjects.reduce((n, s) => n + s.chapters.length, 0)} chapters · {totalQuestions}{' '}
-          questions
-        </p>
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <span className="flex gap-2">
           <button
             type="button"
             className="ex-btn-default"
             onClick={() => setDialog({ kind: 'new-subject' })}
           >
-            + Subject
+            + Add subject
           </button>
           <button
             type="button"
             className="ex-btn-primary"
             onClick={() => setDialog({ kind: 'import', target: { kind: 'any' } })}
           >
-            Upload CSV
+            Upload file
           </button>
         </span>
       </div>
@@ -134,8 +125,6 @@ export default function BankManager({ onChanged }: { onChanged?: () => void }) {
       {subjects.length === 0 ? (
         <Panel>
           <EmptyState title="Your bank is empty" icon="§">
-            Add a subject and its chapters by hand, or upload a CSV and let each row’s chapter
-            column sort it.
             <span className="mt-4 flex justify-center gap-2">
               <button
                 type="button"
@@ -149,7 +138,7 @@ export default function BankManager({ onChanged }: { onChanged?: () => void }) {
                 className="ex-btn-primary"
                 onClick={() => setDialog({ kind: 'import', target: { kind: 'any' } })}
               >
-                Upload CSV
+                Upload file
               </button>
             </span>
           </EmptyState>
@@ -216,7 +205,7 @@ export default function BankManager({ onChanged }: { onChanged?: () => void }) {
                             })
                           }
                         >
-                          + Chapter
+                          + Add chapter
                         </button>
                         <button
                           type="button"
@@ -225,7 +214,7 @@ export default function BankManager({ onChanged }: { onChanged?: () => void }) {
                             setDialog({ kind: 'import', target: { kind: 'subject', subject } })
                           }
                         >
-                          Upload
+                          Upload file
                         </button>
                         <button
                           type="button"
@@ -303,8 +292,8 @@ export default function BankManager({ onChanged }: { onChanged?: () => void }) {
               />
             ) : (
               <Panel>
-                <EmptyState title="Pick a chapter" icon="§">
-                  Choose a chapter on the left to see, add and edit its questions.
+                <EmptyState title="Choose a chapter" icon="§">
+{''}
                 </EmptyState>
               </Panel>
             )}
@@ -374,8 +363,7 @@ export default function BankManager({ onChanged }: { onChanged?: () => void }) {
           }}
         >
           Delete “{dialog.name}” and{' '}
-          {dialog.what === 'subject' ? 'its chapters and all their questions' : 'its questions'}?
-          Exams already built keep their copies.
+          {dialog.what === 'subject' ? 'everything in it' : 'its questions'}?
         </ConfirmModal>
       )}
 
@@ -479,14 +467,14 @@ function ChapterQuestions({
             Delete
           </button>
           <button type="button" className="ex-btn-default ex-btn-sm" onClick={onUpload}>
-            Upload CSV
+            Upload file
           </button>
           <button
             type="button"
             className="ex-btn-primary ex-btn-sm"
             onClick={() => setEditing(blankDraft())}
           >
-            + Question
+            + Add question
           </button>
         </span>
       </div>
@@ -498,7 +486,7 @@ function ChapterQuestions({
       ) : questions.length === 0 ? (
         <Panel>
           <EmptyState title="No questions in this chapter" icon="+">
-            Add one, or upload a CSV straight into this chapter.
+{''}
           </EmptyState>
         </Panel>
       ) : (
@@ -558,7 +546,7 @@ function ChapterQuestions({
           onCancel={() => setRemoving(null)}
           onConfirm={() => void remove(removing)}
         >
-          Delete this question from the bank? Exams that already use it keep their copies.
+          Delete this question?
         </ConfirmModal>
       )}
     </div>

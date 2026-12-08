@@ -254,30 +254,33 @@ export default function QuestionsTab({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2>Questions</h2>
-        <div className="flex items-center gap-2 text-xs text-muted">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
           <span>
-            {questions.length}
-            {test.question_limit !== null && ` of ${test.question_limit}`} ·{' '}
-            {tidyNumber(test.total_points)} points
+            {questions.length} questions · {tidyNumber(test.total_points)} marks
           </span>
-          {/* The spreadsheet route sits beside the form, not buried in a
-              menu: for a forty-question paper it is the faster path, and an
-              author who has never seen it will not go looking. */}
+          <button
+            type="button"
+            className="ex-btn-primary"
+            disabled={atLimit || editing !== null}
+            onClick={() => setEditing(blankDraft())}
+          >
+            + Add question
+          </button>
           <button
             type="button"
             className="ex-btn-default"
-            onClick={() => void onTemplate()}
+            disabled={atLimit || picking}
+            onClick={() => setPicking(true)}
           >
-            Template
+            Pick from question bank
           </button>
           <button
             type="button"
             className="ex-btn-default"
             disabled={atLimit || importing}
-            title="Import a filled-in template. CSV files only."
             onClick={() => fileInput.current?.click()}
           >
-            {importing ? 'Importing…' : 'Import CSV'}
+            {importing ? 'Uploading…' : 'Upload file'}
           </button>
           <input
             ref={fileInput}
@@ -286,29 +289,11 @@ export default function QuestionsTab({
             className="hidden"
             onChange={(event) => void onFile(event)}
           />
-          <button
-            type="button"
-            className="ex-btn-default"
-            onClick={() => setManaging(true)}
-            title="Open your question bank to add, upload or edit questions"
-          >
-            Question bank
+          <button type="button" className="ex-btn-ghost" onClick={() => void onTemplate()}>
+            Sample file
           </button>
-          <button
-            type="button"
-            className="ex-btn-default"
-            disabled={atLimit || picking}
-            onClick={() => setPicking(true)}
-          >
-            Add from bank
-          </button>
-          <button
-            type="button"
-            className="ex-btn-primary"
-            disabled={atLimit || editing !== null}
-            onClick={() => setEditing(blankDraft())}
-          >
-            Add a question
+          <button type="button" className="ex-btn-ghost" onClick={() => setManaging(true)}>
+            Manage question bank
           </button>
         </div>
       </div>
@@ -329,11 +314,6 @@ export default function QuestionsTab({
 
       {failure && importErrors.length === 0 && <Alert kind="error">{failure}</Alert>}
 
-      {atLimit && (
-        <Alert kind="warn">
-          This free test has reached its limit of {test.question_limit} questions.
-        </Alert>
-      )}
 
       {picking && (
         <Modal onClose={() => setPicking(false)} label="Add from question bank">

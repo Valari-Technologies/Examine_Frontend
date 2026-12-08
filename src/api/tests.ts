@@ -22,8 +22,10 @@ import type {
 /* ------------------------------------------------------------------ */
 
 /** Start a new exam. Nothing is asked: it is named and secured at publish. */
-export async function createTest() {
-  const { data } = await api.post<{ test: TestSettings; admin_token: string }>('tests/', {});
+export async function createTest(name = '') {
+  const { data } = await api.post<{ test: TestSettings; admin_token: string }>('tests/', {
+    ...(name.trim() ? { name: name.trim() } : {}),
+  });
   return data;
 }
 

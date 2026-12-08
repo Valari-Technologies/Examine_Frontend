@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { errorMessage, hasSession } from '../../api/client';
 import { adminLogin, getTest } from '../../api/tests';
 import Layout from '../../components/Layout';
@@ -21,10 +21,10 @@ import SettingsTab from './SettingsTab';
 type Tab = 'settings' | 'questions' | 'publish' | 'reports';
 
 const TABS: { key: Tab; label: string }[] = [
-  { key: 'settings', label: 'Settings' },
   { key: 'questions', label: 'Questions' },
+  { key: 'settings', label: 'Settings' },
   { key: 'publish', label: 'Publish' },
-  { key: 'reports', label: 'Reports' },
+  { key: 'reports', label: 'Results' },
 ];
 
 /**
@@ -43,7 +43,11 @@ export default function AdminShell() {
   const [test, setTest] = useState<TestSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [needsPassword, setNeedsPassword] = useState(false);
-  const [tab, setTab] = useState<Tab>('settings');
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(() => {
+    const wanted = searchParams.get('tab');
+    return TABS.some((t) => t.key === wanted) ? (wanted as Tab) : 'questions';
+  });
 
   const load = useCallback(
     async (withToken: string | null) => {

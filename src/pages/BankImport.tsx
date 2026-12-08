@@ -54,10 +54,10 @@ export default function BankImport({
 
   const heading =
     target.kind === 'chapter'
-      ? `Upload into ${target.subject.name} › ${target.chapter.name}`
+      ? `Upload to ${target.subject.name} › ${target.chapter.name}`
       : target.kind === 'subject'
-        ? `Upload into ${target.subject.name}`
-        : 'Upload questions';
+        ? `Upload to ${target.subject.name}`
+        : 'Upload file';
 
   function downloadTemplate() {
     const blob = new Blob(['\uFEFF' + bankTemplateCsv()], { type: 'text/csv;charset=utf-8' });
@@ -198,7 +198,7 @@ export default function BankImport({
         }`}
       >
         <span className="font-serif text-[18px]">
-          {file ? file.name : 'Drop a CSV here, or click to choose'}
+          {file ? file.name : 'Drop your file here, or click to choose one'}
         </span>
       </button>
       <input
@@ -215,13 +215,13 @@ export default function BankImport({
 
       <div className="mt-3 flex justify-end">
         <button type="button" className="ex-btn-ghost ex-btn-sm" onClick={downloadTemplate}>
-          Download template
+          Download sample file
         </button>
       </div>
 
       {errors.length > 0 && (
         <Alert kind="error" className="mt-4">
-          <p className="font-semibold">Fix these and choose the file again — nothing was imported.</p>
+          <p className="font-semibold">Please fix these lines in your file and upload it again.</p>
           <ul className="mt-1 list-disc pl-5">
             {errors.slice(0, 20).map((line) => (
               <li key={line}>{line}</li>
@@ -271,7 +271,7 @@ export default function BankImport({
               disabled={busy}
               onClick={() => void runImport()}
             >
-              {busy ? 'Importing…' : `Import ${rows.length} question${rows.length === 1 ? '' : 's'}`}
+              {busy ? 'Adding…' : `Add ${rows.length} question${rows.length === 1 ? '' : 's'}`}
             </button>
           </div>
         </div>
