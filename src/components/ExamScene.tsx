@@ -82,7 +82,7 @@ export default function ExamScene() {
 
   async function copySampleLink() {
     try {
-      await navigator.clipboard.writeText('https://examine.app/428913');
+      await navigator.clipboard.writeText('https://examine.app/python-quiz-k7m2');
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -143,7 +143,7 @@ export default function ExamScene() {
                       : 'border-line bg-white text-ink hover:border-accent/60 hover:text-accent-ink',
                   )}
                 >
-                  {copied ? '✓ Copied' : '/428913'}
+                  {copied ? '✓ Copied' : '/python-quiz-k7m2'}
                 </button>
               </div>
 

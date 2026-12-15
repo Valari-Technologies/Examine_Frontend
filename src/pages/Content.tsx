@@ -310,7 +310,7 @@ export function NotFound() {
         <h1 className="mt-4">Page not found</h1>
         <p className="mx-auto mt-3 max-w-prose text-[14px] leading-relaxed text-muted">
           There is nothing here. If you were given a test link, check it for typos — a
-          test URL looks like <span className="ex-code">/428913</span>.
+          test URL looks like <span className="ex-code">/python-quiz-k7m2</span>.
         </p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <Link to="/" className="ex-btn-primary">

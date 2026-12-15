@@ -26,7 +26,7 @@ const PILLARS = [
   {
     art: DistributeArt,
     title: 'One address, no accounts',
-    body: 'Your paper lives at six digits you can read down a telephone. Candidates open it, type their name, and begin — no sign-up, no app, no invitation email.',
+    body: 'Your paper lives at a short link named after it. Candidates open it, type their name, and begin — no sign-up, no app, no invitation email.',
   },
   {
     art: MarkArt,
@@ -91,7 +91,7 @@ export default function Home() {
           </h1>
 
           <p className="ex-lede ex-hero-step ex-hero-step-3 mt-7 max-w-prose">
-            Compose an exam like a document, publish it at a six-digit address, and have
+            Compose an exam like a document, publish it at a link named after it, and have
             every paper marked before the last candidate has closed the tab. They never
             sign in. You never chase a spreadsheet.
           </p>
