@@ -146,17 +146,13 @@ const FOOTER_GROUPS = [
       { to: '/dashboard', label: 'My exams' },
     ],
   },
-  {
-    title: 'Reference',
-    links: [{ to: '/faqs', label: 'Questions answered' }],
-  },
 ];
 
 export function SiteFooter() {
   return (
     <footer className="mt-20 border-t border-line bg-page">
       <div className="mx-auto max-w-content px-4 py-12">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-10 sm:grid-cols-3">
           <div className="lg:pr-8">
             <Logo className="text-[17px]" />
             <p className="mt-4 max-w-[28ch] text-[13px] leading-relaxed text-muted">
