@@ -42,13 +42,22 @@ let refreshPromise: Promise<string> | null = null;
 async function refreshAccessToken(): Promise<string> {
   const refresh = localStorage.getItem(REFRESH_TOKEN_KEY);
   if (!refresh) throw new Error('No refresh token');
-  const { data } = await axios.post<{ access: string; refresh?: string }>(
-    `${API_BASE}auth/refresh/`,
-    { refresh },
-  );
-  localStorage.setItem(ACCESS_TOKEN_KEY, data.access);
-  if (data.refresh) localStorage.setItem(REFRESH_TOKEN_KEY, data.refresh);
-  return data.access;
+  try {
+    const { data } = await axios.post<{ access: string; refresh?: string }>(
+      `${API_BASE}auth/refresh/`,
+      { refresh },
+    );
+    localStorage.setItem(ACCESS_TOKEN_KEY, data.access);
+    if (data.refresh) localStorage.setItem(REFRESH_TOKEN_KEY, data.refresh);
+    return data.access;
+  } catch (error) {
+    // Refresh tokens are single-use. If another tab used this one first, it
+    // has stored the new pair already: use that instead of signing out.
+    const current = localStorage.getItem(REFRESH_TOKEN_KEY);
+    const access = localStorage.getItem(ACCESS_TOKEN_KEY);
+    if (current && current !== refresh && access) return access;
+    throw error;
+  }
 }
 
 api.interceptors.response.use(
@@ -80,7 +89,13 @@ api.interceptors.response.use(
         if (original.headers) original.headers.Authorization = `Bearer ${fresh}`;
         return api(original);
       } catch (refreshError) {
+        // The sign-in has truly ended: start again at the sign-in page rather
+        // than showing the server's "Token is blacklisted".
         clearSession();
+        if (!window.location.pathname.startsWith('/login')) {
+          const next = encodeURIComponent(window.location.pathname + window.location.search);
+          window.location.assign(`/login?next=${next}`);
+        }
         return Promise.reject(refreshError);
       }
     }
@@ -139,6 +154,12 @@ export function errorMessage(error: unknown, fallback = 'Something went wrong.')
   if (!axios.isAxiosError(error)) return fallback;
   const data = error.response?.data as unknown;
 
+  if (error.response?.status === 401) {
+    const code = (data as { code?: unknown } | undefined)?.code;
+    if (code === 'token_not_valid' || /blacklist/i.test(JSON.stringify(data ?? ''))) {
+      return 'Your sign-in has expired. Please sign in again.';
+    }
+  }
   if (typeof data === 'string' && data.trim()) return data;
   if (data && typeof data === 'object') {
     const record = data as Record<string, unknown>;

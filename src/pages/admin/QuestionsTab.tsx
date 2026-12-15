@@ -128,6 +128,12 @@ export default function QuestionsTab({
   const fileInput = useRef<HTMLInputElement | null>(null);
   const [editing, setEditing] = useState<Draft | null>(null);
   const [picking, setPicking] = useState(false);
+  const [bankVersion, setBankVersion] = useState(0);
+
+  function closeManager() {
+    setManaging(false);
+    setBankVersion((v) => v + 1); // the picker underneath shows the bank as edited
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -252,52 +258,81 @@ export default function QuestionsTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2>Questions</h2>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-          <span>
-            {questions.length} questions · {tidyNumber(test.total_points)} marks
-          </span>
+      <div className="overflow-hidden rounded-xl border border-line bg-white shadow-card">
+        <div className="flex flex-wrap items-center gap-6 px-5 py-4">
+          <div className="mr-auto flex items-center gap-6">
+            <div>
+              <p className="font-serif text-[30px] leading-none text-ink">{questions.length}</p>
+              <p className="mt-1 text-[12px] uppercase tracking-wider text-muted">Questions</p>
+            </div>
+            <div className="h-10 w-px bg-line" aria-hidden="true" />
+            <div>
+              <p className="font-serif text-[30px] leading-none text-ink">
+                {tidyNumber(test.total_points)}
+              </p>
+              <p className="mt-1 text-[12px] uppercase tracking-wider text-muted">Marks</p>
+            </div>
+          </div>
           <button
             type="button"
-            className="ex-btn-primary"
+            className="ex-btn-primary ex-btn-lg"
             disabled={atLimit || editing !== null}
             onClick={() => setEditing(blankDraft())}
           >
-            + Add question
+            + New question
           </button>
+        </div>
+
+        <div className="grid border-t border-line sm:grid-cols-2">
           <button
             type="button"
-            className="ex-btn-default"
+            className="group flex items-center gap-3 px-5 py-3.5 text-left transition hover:bg-brand-tint/40 disabled:opacity-50 sm:border-r sm:border-line"
             disabled={atLimit || picking}
             onClick={() => setPicking(true)}
           >
-            Pick from question bank
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-tint text-[18px]">
+              📚
+            </span>
+            <span className="flex-1">
+              <span className="block text-[15px] font-semibold text-ink">From question bank</span>
+              <span className="block text-[13px] text-muted">Pick by subject or chapter</span>
+            </span>
+            <span className="text-muted transition group-hover:translate-x-0.5">›</span>
           </button>
-          <button
-            type="button"
-            className="ex-btn-default"
-            disabled={atLimit || importing}
-            onClick={() => fileInput.current?.click()}
-          >
-            {importing ? 'Uploading…' : 'Upload file'}
-          </button>
-          <input
-            ref={fileInput}
-            type="file"
-            accept=".csv,text/csv"
-            className="hidden"
-            onChange={(event) => void onFile(event)}
-          />
-          <button type="button" className="ex-btn-ghost" onClick={() => void onTemplate()}>
-            Sample file
-          </button>
-          <button type="button" className="ex-btn-ghost" onClick={() => setManaging(true)}>
-            Manage question bank
-          </button>
+          <div className="flex items-center gap-3 border-t border-line px-5 py-3.5 sm:border-t-0">
+            <button
+              type="button"
+              className="group flex flex-1 items-center gap-3 text-left disabled:opacity-50"
+              disabled={atLimit || importing}
+              onClick={() => fileInput.current?.click()}
+            >
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent-tint text-[18px]">
+                ⬆
+              </span>
+              <span className="flex-1">
+                <span className="block text-[15px] font-semibold text-ink">
+                  {importing ? 'Uploading…' : 'Upload a file'}
+                </span>
+                <span className="block text-[13px] text-muted">CSV spreadsheet</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="ex-btn-ghost ex-btn-sm"
+              onClick={() => void onTemplate()}
+            >
+              Sample
+            </button>
+            <input
+              ref={fileInput}
+              type="file"
+              accept=".csv,text/csv"
+              className="hidden"
+              onChange={(event) => void onFile(event)}
+            />
+          </div>
         </div>
       </div>
-
 
       {imported && <Alert kind="ok">{imported}</Alert>}
 
@@ -316,16 +351,14 @@ export default function QuestionsTab({
 
 
       {picking && (
-        <Modal onClose={() => setPicking(false)} label="Add from question bank">
+        <Modal onClose={() => setPicking(false)} size="xl" label="Add from question bank">
           <BankPicker
             publicId={test.public_id}
             token={token}
             existing={questions}
             onClose={() => setPicking(false)}
-            onOpenBank={() => {
-              setPicking(false);
-              setManaging(true);
-            }}
+            reloadKey={bankVersion}
+            onOpenBank={() => setManaging(true)}
             onAdded={(next, message) => {
               setQuestions(next);
               onCountChange(next.length);
@@ -337,34 +370,18 @@ export default function QuestionsTab({
       )}
 
       {managing && (
-        <Modal onClose={() => setManaging(false)} size="xl" label="Question bank">
-          <Panel
-            title="Question bank"
-            action={
-              <>
-                <button
-                  type="button"
-                  className="ex-btn-primary ex-btn-sm"
-                  disabled={atLimit}
-                  onClick={() => {
-                    setManaging(false);
-                    setPicking(true);
-                  }}
-                >
-                  Add from bank
-                </button>
-                <button
-                  type="button"
-                  className="ex-btn-ghost ex-btn-sm"
-                  onClick={() => setManaging(false)}
-                >
-                  Close
-                </button>
-              </>
-            }
-          >
-            <BankManager />
-          </Panel>
+        <Modal onClose={closeManager} size="xl" label="Manage question bank">
+          <div className="overflow-hidden rounded-xl border border-line bg-white shadow-pop">
+            <div className="flex items-center gap-3 border-b border-line bg-gradient-to-r from-brand to-brand-dark px-6 py-4 text-white">
+              <h2 className="mr-auto font-serif text-[22px] !text-white">Manage question bank</h2>
+              <button type="button" className="ex-btn-default ex-btn-sm" onClick={closeManager}>
+                Done
+              </button>
+            </div>
+            <div className="p-5">
+              <BankManager />
+            </div>
+          </div>
         </Modal>
       )}
 

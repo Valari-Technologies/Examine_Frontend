@@ -368,7 +368,7 @@ export default function BankManager({ onChanged }: { onChanged?: () => void }) {
       )}
 
       {dialog?.kind === 'import' && (
-        <Modal onClose={() => setDialog(null)} label="Upload questions">
+        <Modal onClose={() => setDialog(null)} size="xl" label="Upload questions">
           <BankImport
             subjects={subjects}
             target={dialog.target}

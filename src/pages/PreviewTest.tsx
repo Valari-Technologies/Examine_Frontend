@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getResults, getTest, listQuestions } from '../api/tests';
-import { EmptyState, Panel, Spinner, StatusBadge } from '../components/ui';
+import { getTest, listQuestions } from '../api/tests';
+import { Panel, Spinner, StatusBadge } from '../components/ui';
 import { getAdminToken } from '../lib/adminTokens';
-import { formatDateTime, formatPercent, tidyNumber } from '../lib/format';
-import type { Question, ResultRow, TestSettings } from '../types';
+import type { Question, TestSettings } from '../types';
 import { TakerFrame } from './TakeTest';
+import ResultsTab from './admin/ResultsTab';
 
 /**
  * The publisher's view of an exam, opened from My exams: who attended and
@@ -14,21 +14,15 @@ import { TakerFrame } from './TakeTest';
 export default function PreviewTest() {
   const { publicId = '' } = useParams();
   const [test, setTest] = useState<TestSettings | null>(null);
-  const [rows, setRows] = useState<ResultRow[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [showQuestions, setShowQuestions] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const token = getAdminToken(publicId) ?? '';
-    Promise.all([
-      getTest(publicId, token),
-      getResults(publicId, token, { sort: '-finished' }),
-      listQuestions(publicId, token),
-    ])
-      .then(([info, results, list]) => {
+    Promise.all([getTest(publicId, token), listQuestions(publicId, token)])
+      .then(([info, list]) => {
         setTest(info);
-        setRows(results.rows);
         setQuestions(list);
       })
       .catch(() => setFailed(true));
@@ -56,8 +50,6 @@ export default function PreviewTest() {
     );
   }
 
-  const finished = rows.filter((row) => row.status !== 'in_progress');
-
   return (
     <TakerFrame publicId={publicId}>
       <div className="mb-6 flex flex-wrap items-center gap-3">
@@ -68,50 +60,7 @@ export default function PreviewTest() {
         </Link>
       </div>
 
-      <Panel title={`Responses (${finished.length})`} bodyClassName="overflow-x-auto">
-        {rows.length === 0 ? (
-          <EmptyState title="No responses yet">{''}</EmptyState>
-        ) : (
-          <table className="ex-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Finished</th>
-                <th className="text-right">Marks</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td className="font-medium">
-                    {row.taker_name || <em>anonymous</em>}
-                    {row.taker_identifier && (
-                      <span className="ml-1 text-xs text-muted">({row.taker_identifier})</span>
-                    )}
-                  </td>
-                  <td className="whitespace-nowrap text-[13px] text-muted">
-                    {row.status === 'in_progress' ? 'in progress' : formatDateTime(row.finished_at)}
-                  </td>
-                  <td className="whitespace-nowrap text-right">
-                    {row.status === 'in_progress' ? (
-                      '—'
-                    ) : (
-                      <>
-                        <span className="font-semibold">
-                          {tidyNumber(row.points_earned)} / {tidyNumber(row.points_possible)}
-                        </span>
-                        <span className="ml-1.5 text-xs text-muted">
-                          {formatPercent(row.percent)}
-                        </span>
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </Panel>
+      <ResultsTab test={test} token={getAdminToken(publicId) ?? ''} />
 
       <div className="mt-6 flex justify-center">
         <button

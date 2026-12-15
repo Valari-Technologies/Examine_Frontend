@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { errorMessage } from '../api/client';
 import { createSubject, importBankCsv, importChapterCsv } from '../api/tests';
-import { Alert, Panel } from '../components/ui';
+import { Alert } from '../components/ui';
 import {
   bankTemplateCsv,
   groupByChapter,
@@ -138,144 +138,223 @@ export default function BankImport({
     }
   }
 
-  return (
-    <Panel
-      title={heading}
-      action={
-        <button type="button" className="ex-btn-ghost ex-btn-sm" onClick={onClose} disabled={busy}>
-          Close
-        </button>
-      }
-    >
-      {target.kind === 'any' && (
-        <div className="mb-4 flex flex-wrap items-end gap-3">
-          <label className="text-[14px]">
-            <span className="mb-1 block font-semibold">Subject</span>
-            <select
-              className="ex-select"
-              value={subjectChoice}
-              disabled={busy}
-              onChange={(event) => setSubjectChoice(event.target.value)}
-            >
-              {subjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-              <option value={NEW_SUBJECT}>+ New subject…</option>
-            </select>
-          </label>
-          {subjectChoice === NEW_SUBJECT && (
-            <input
-              className="ex-input max-w-xs"
-              placeholder="New subject name"
-              value={newSubjectName}
-              maxLength={255}
-              disabled={busy}
-              onChange={(event) => setNewSubjectName(event.target.value)}
-              aria-label="New subject name"
-            />
-          )}
-        </div>
-      )}
-
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => fileInput.current?.click()}
-        onDragOver={(event) => {
-          event.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(event) => {
-          event.preventDefault();
-          setDragging(false);
-          void accept(event.dataTransfer.files?.[0]);
-        }}
-        className={`flex w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors ${
-          dragging ? 'border-accent bg-accent/5' : 'border-line bg-page hover:border-accent'
+  const ready = errors.length === 0 && groups.length > 0;
+  const step = (n: number, title: string, done: boolean) => (
+    <div className="mb-3 flex items-center gap-3">
+      <span
+        className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-[14px] font-bold ${
+          done ? 'bg-green text-white' : 'bg-brand text-white'
         }`}
       >
-        <span className="font-serif text-[18px]">
-          {file ? file.name : 'Drop your file here, or click to choose one'}
-        </span>
-      </button>
-      <input
-        ref={fileInput}
-        type="file"
-        accept=".csv,text/csv"
-        className="hidden"
-        onChange={(event) => {
-          const chosen = event.target.files?.[0];
-          event.target.value = '';
-          void accept(chosen);
-        }}
-      />
+        {done ? '✓' : n}
+      </span>
+      <h3 className="text-[17px] font-semibold text-ink">{title}</h3>
+    </div>
+  );
 
-      <div className="mt-3 flex justify-end">
-        <button type="button" className="ex-btn-ghost ex-btn-sm" onClick={downloadTemplate}>
-          Download sample file
+  return (
+    <div className="overflow-hidden rounded-xl border border-line bg-white shadow-pop">
+      <div className="flex items-center gap-3 bg-gradient-to-r from-brand to-brand-dark px-6 py-4 text-white">
+        <div className="mr-auto">
+          <h2 className="font-serif text-[22px] leading-tight !text-white">{heading}</h2>
+          <p className="text-[13px] text-white/70">Add many questions at once from a spreadsheet</p>
+        </div>
+        <button
+          type="button"
+          className="rounded-md border border-white/30 px-3 py-1.5 text-[13px] font-medium text-white transition hover:bg-white/10"
+          onClick={downloadTemplate}
+        >
+          ⬇ Sample file
+        </button>
+        <button
+          type="button"
+          aria-label="Close"
+          disabled={busy}
+          className="grid h-8 w-8 place-items-center rounded-md text-[18px] text-white/80 transition hover:bg-white/10 hover:text-white"
+          onClick={onClose}
+        >
+          ✕
         </button>
       </div>
 
-      {errors.length > 0 && (
-        <Alert kind="error" className="mt-4">
-          <p className="font-semibold">Please fix these lines in your file and upload it again.</p>
-          <ul className="mt-1 list-disc pl-5">
-            {errors.slice(0, 20).map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-            {errors.length > 20 && <li>…and {errors.length - 20} more.</li>}
-          </ul>
-        </Alert>
-      )}
-
-      {failure && (
-        <Alert kind="error" className="mt-4">
-          {failure}
-        </Alert>
-      )}
-
-      {errors.length === 0 && groups.length > 0 && (
-        <div className="mt-5">
-          <p className="font-semibold">
-            {rows.length} question{rows.length === 1 ? '' : 's'} in {groups.length} chapter
-            {groups.length === 1 ? '' : 's'}
-          </p>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            {groups.map((group) => (
-              <div key={group.name} className="rounded-md border border-line bg-white p-3">
-                <div className="flex items-center justify-between">
-                  <strong className="truncate">{group.name}</strong>
-                  <span className="ex-chip">{group.rows.length}</span>
-                </div>
-                <ul className="mt-1 space-y-0.5 text-[13px]">
-                  {group.rows.slice(0, 3).map((row) => (
-                    <li key={row.line} className="truncate text-muted">
-                      <span className="text-ink">{row.payload.prompt}</span> ·{' '}
-                      {QUESTION_TYPE_LABELS[row.payload.type!]}
-                    </li>
-                  ))}
-                  {group.rows.length > 3 && (
-                    <li className="text-muted">…and {group.rows.length - 3} more</li>
-                  )}
-                </ul>
+      <div className="max-h-[70vh] space-y-8 overflow-y-auto p-6">
+        {target.kind === 'any' && (
+          <section>
+            {step(1, 'Choose a subject', subjectChoice !== NEW_SUBJECT || !!newSubjectName.trim())}
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {subjects.map((s) => {
+                const on = subjectChoice === String(s.id);
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setSubjectChoice(String(s.id))}
+                    className={`flex items-center gap-3 rounded-lg border-2 p-4 text-left transition ${
+                      on ? 'border-brand bg-brand-tint/50 shadow-card' : 'border-line hover:border-brand/40'
+                    }`}
+                  >
+                    <span
+                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[16px] font-bold uppercase ${
+                        on ? 'bg-brand text-white' : 'bg-soft text-muted'
+                      }`}
+                    >
+                      {s.name.charAt(0)}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-[16px] font-semibold capitalize text-ink">
+                        {s.name}
+                      </span>
+                      <span className="block text-[13px] text-muted">
+                        {s.chapters.length} chapter{s.chapters.length === 1 ? '' : 's'}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+              <div
+                className={`flex flex-col justify-center gap-2 rounded-lg border-2 border-dashed p-4 transition ${
+                  subjectChoice === NEW_SUBJECT ? 'border-brand bg-brand-tint/50' : 'border-line'
+                }`}
+                onClick={() => setSubjectChoice(NEW_SUBJECT)}
+              >
+                <span className="text-[16px] font-semibold text-ink">+ New subject</span>
+                {subjectChoice === NEW_SUBJECT && (
+                  <input
+                    className="ex-input"
+                    placeholder="Subject name"
+                    value={newSubjectName}
+                    maxLength={255}
+                    disabled={busy}
+                    autoFocus
+                    onChange={(event) => setNewSubjectName(event.target.value)}
+                    aria-label="New subject name"
+                  />
+                )}
               </div>
-            ))}
-          </div>
-          <div className="mt-4 flex justify-end">
-            <button
-              type="button"
-              className="ex-btn-primary"
-              disabled={busy}
-              onClick={() => void runImport()}
-            >
-              {busy ? 'Adding…' : `Add ${rows.length} question${rows.length === 1 ? '' : 's'}`}
-            </button>
-          </div>
-        </div>
-      )}
-    </Panel>
+            </div>
+          </section>
+        )}
+
+        <section>
+          {step(target.kind === 'any' ? 2 : 1, 'Choose your file', !!file && errors.length === 0)}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => fileInput.current?.click()}
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragging(false);
+              void accept(event.dataTransfer.files?.[0]);
+            }}
+            className={`flex w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-12 text-center transition ${
+              dragging
+                ? 'scale-[1.01] border-accent bg-accent-tint/40'
+                : file
+                  ? 'border-green/60 bg-green/5'
+                  : 'border-line bg-page hover:border-brand/50 hover:bg-brand-tint/20'
+            }`}
+          >
+            <span className="grid h-16 w-16 place-items-center rounded-full bg-white text-[30px] shadow-card">
+              {file ? '📄' : '⬆'}
+            </span>
+            <span className="font-serif text-[21px] text-ink">
+              {file ? file.name : 'Drag your file here'}
+            </span>
+            <span className="ex-btn-default pointer-events-none">
+              {file ? 'Choose a different file' : 'Browse files'}
+            </span>
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".csv,text/csv"
+            className="hidden"
+            onChange={(event) => {
+              const chosen = event.target.files?.[0];
+              event.target.value = '';
+              void accept(chosen);
+            }}
+          />
+
+          {errors.length > 0 && (
+            <Alert kind="error" className="mt-4">
+              <p className="font-semibold">Please fix these lines in your file and upload it again.</p>
+              <ul className="mt-1 list-disc pl-5">
+                {errors.slice(0, 20).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+                {errors.length > 20 && <li>…and {errors.length - 20} more.</li>}
+              </ul>
+            </Alert>
+          )}
+          {failure && (
+            <Alert kind="error" className="mt-4">
+              {failure}
+            </Alert>
+          )}
+        </section>
+
+        {ready && (
+          <section>
+            {step(target.kind === 'any' ? 3 : 2, 'Check and add', false)}
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {groups.map((group) => (
+                <div key={group.name} className="rounded-lg border border-line bg-white p-4 shadow-card">
+                  <div className="flex items-start justify-between gap-2">
+                    <strong className="text-[15px] leading-snug">{group.name}</strong>
+                    <span className="shrink-0 rounded-full bg-brand px-2.5 py-0.5 text-[12px] font-bold text-white">
+                      {group.rows.length}
+                    </span>
+                  </div>
+                  <ul className="mt-2 space-y-1 text-[13px]">
+                    {group.rows.slice(0, 3).map((row) => (
+                      <li key={row.line} className="truncate text-muted">
+                        • {row.payload.prompt}
+                      </li>
+                    ))}
+                    {group.rows.length > 3 && (
+                      <li className="text-faint">+{group.rows.length - 3} more</li>
+                    )}
+                  </ul>
+                  <p className="mt-2 text-[11px] uppercase tracking-wide text-faint">
+                    {[...new Set(group.rows.map((r) => QUESTION_TYPE_LABELS[r.payload.type!]))].join(' · ')}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      <div className="flex items-center gap-3 border-t border-line bg-soft px-6 py-4">
+        <span className="mr-auto text-[14px] text-muted">
+          {ready ? (
+            <>
+              <strong className="text-[17px] text-ink">{rows.length}</strong> questions in{' '}
+              <strong className="text-ink">{groups.length}</strong> chapters
+            </>
+          ) : (
+            'No file chosen yet'
+          )}
+        </span>
+        <button type="button" className="ex-btn-ghost" onClick={onClose} disabled={busy}>
+          Cancel
+        </button>
+        <button
+          type="button"
+          className="ex-btn-primary ex-btn-lg"
+          disabled={busy || !ready}
+          onClick={() => void runImport()}
+        >
+          {busy ? 'Adding…' : ready ? `Add ${rows.length} questions` : 'Add questions'}
+        </button>
+      </div>
+    </div>
   );
 }
