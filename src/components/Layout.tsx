@@ -181,27 +181,16 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="relative mt-12 overflow-hidden rounded-2xl bg-gradient-to-br from-brand via-brand to-brand-dark px-8 py-10 text-white shadow-lift sm:px-12">
-          {/* Soft glows and a giant watermark of the wordmark give the band depth. */}
-          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-accent/30 blur-3xl" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-10 right-4 select-none font-serif text-[140px] leading-none text-white/[0.05] sm:text-[180px]"
-          >
-            Examine
-          </span>
-
-          <div className="relative flex flex-wrap items-center justify-between gap-6">
-            <p className="cursor-default select-none font-serif text-[40px] leading-none tracking-tight sm:text-[52px]">
-              Examine<span className="text-accent">.</span>
-            </p>
-            <p className="inline-flex items-center gap-3 rounded-full border border-white/25 bg-white/10 py-2.5 pl-2.5 pr-5 font-sans text-[12px] font-semibold uppercase tracking-[0.16em] backdrop-blur-sm">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-accent text-[13px] text-white">
-                ✓
-              </span>
+        <div className="mt-16 border-t border-line pt-14 pb-4 text-center">
+          <p className="cursor-default select-none font-serif text-[56px] font-light italic leading-none tracking-[-0.02em] text-ink sm:text-[84px]">
+            Examine<span className="not-italic text-accent">.</span>
+          </p>
+          <div className="mx-auto mt-7 flex max-w-md items-center gap-4">
+            <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-transparent to-line" />
+            <p className="whitespace-nowrap font-sans text-[10.5px] font-medium uppercase tracking-[0.32em] text-muted">
               No account needed to sit an exam
             </p>
+            <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-l from-transparent to-line" />
           </div>
         </div>
       </div>
