@@ -181,17 +181,17 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="mt-16 border-t border-line pt-14 pb-4 text-center">
-          <p className="cursor-default select-none font-serif text-[56px] font-light italic leading-none tracking-[-0.02em] text-ink sm:text-[84px]">
-            Examine<span className="not-italic text-accent">.</span>
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 font-sans text-[12px] text-muted">
+          <p>
+            © {new Date().getFullYear()} <span className="font-serif italic text-ink">Examine</span>
+            <span className="text-accent">.</span> All rights reserved.
           </p>
-          <div className="mx-auto mt-7 flex max-w-md items-center gap-4">
-            <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-transparent to-line" />
-            <p className="whitespace-nowrap font-sans text-[10.5px] font-medium uppercase tracking-[0.32em] text-muted">
-              No account needed to sit an exam
-            </p>
-            <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-l from-transparent to-line" />
-          </div>
+          <a
+            href={window.location.origin}
+            className="tracking-[0.08em] text-muted no-underline hover:text-ink"
+          >
+            {window.location.host}
+          </a>
         </div>
       </div>
     </footer>

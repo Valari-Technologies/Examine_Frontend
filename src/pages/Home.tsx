@@ -70,16 +70,32 @@ export default function Home() {
   return (
     <Layout>
       {/* ---------------------------------------------------------------- */}
+      {/* Signature — the wordmark and the promise, before anything else    */}
+      {/* ---------------------------------------------------------------- */}
+      <section className="ex-hero-in pb-12 pt-10 text-center sm:pt-16">
+        <h1 className="cursor-default select-none font-serif text-[72px] font-light italic leading-none tracking-[-0.02em] text-ink sm:text-[120px] lg:text-[148px]">
+          Examine<span className="not-italic text-accent">.</span>
+        </h1>
+        <div className="ex-hero-step ex-hero-step-2 mx-auto mt-8 flex max-w-xl items-center gap-5">
+          <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-transparent to-line" />
+          <p className="whitespace-nowrap font-sans text-[11px] font-medium uppercase tracking-[0.32em] text-muted sm:text-[12px]">
+            No account needed to sit an exam
+          </p>
+          <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-l from-transparent to-line" />
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------------- */}
       {/* Masthead — the claim, and the interactive 3D attributes folio    */}
       {/* ---------------------------------------------------------------- */}
-      <section className="grid items-center gap-12 pb-16 pt-8 lg:grid-cols-[1.02fr_1fr] lg:gap-16 lg:pt-14">
+      <section className="grid items-center gap-12 border-t border-line pb-16 pt-12 lg:grid-cols-[1.02fr_1fr] lg:gap-16 lg:pt-14">
         <div className="ex-hero-in">
           <hr className="ex-rule ex-rule-draw" />
           <p className="ex-eyebrow ex-hero-step ex-hero-step-1 mt-5">
             Examination software
           </p>
 
-          <h1 className="ex-display ex-hero-step ex-hero-step-2 mt-5 text-[38px] sm:text-[48px]">
+          <h2 className="ex-display ex-hero-step ex-hero-step-2 mt-5 text-[38px] sm:text-[48px]">
             You write the paper.
             <br />
             Examine does{' '}
@@ -88,7 +104,7 @@ export default function Home() {
               <Swash className="ex-swash" />
             </span>
             .
-          </h1>
+          </h2>
 
           <p className="ex-lede ex-hero-step ex-hero-step-3 mt-7 max-w-prose">
             Compose an exam like a document, publish it at a link named after it, and have
